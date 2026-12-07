@@ -1,7 +1,3 @@
-/**
- *
- * @author Pickle
- */
 (function () {
     'use strict';
 

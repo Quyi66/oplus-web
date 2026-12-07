@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-10
- */
 (function () {
     'use strict';
     /**
@@ -34,6 +31,7 @@
     function GfileRevCtrl($scope, $state, gfileService, $uibModal, $translate, messageService) {
         var that = this;
         var params = that.params, commit = params.commit;
+        this.isReadonly = gfileService.isReadonlyPath(params.path);
         this.changeUrl = false;
         this.options = this.options || {};
         this.clickRev = clickRev;
@@ -109,6 +107,9 @@
         }
 
         function rollback(rev) {
+            if (that.isReadonly) {
+                return;
+            }
             messageService.confirm($translate.instant("gfs.rev.back_confirm"), $translate.instant("gfs.rev.back_confirm_desc"), function () {
                 gfileService.fileRevusions(rev.repo, rev.name, params.path).then(function (data) {
                     messageService.toast('success', $translate.instant("gfs.rev.back_success"));

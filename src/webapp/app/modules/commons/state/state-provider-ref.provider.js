@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/14, created
- */
 (function () {
     'use strict';
     angular.module('oplus.commons').provider('stateProviderRef', [stateProviderRefProvider]);

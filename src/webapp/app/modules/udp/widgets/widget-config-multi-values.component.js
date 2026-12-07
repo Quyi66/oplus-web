@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 8/28/2018
- */
 (function () {
     /**
      * @ngdoc component

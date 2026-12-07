@@ -4,7 +4,6 @@
  *
  *  @name Select list
  *  @summary Show a `dt-tag select` list of pages the user can pick from.
- *  @author _jneilliii_
  *
  *  @example
  *    $(document).ready(function() {

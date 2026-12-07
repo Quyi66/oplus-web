@@ -3,7 +3,6 @@
  *
  * 关联基础用户到租户
  *
- * @author Joker liu (qdjoker@hpcmb.com), created on 01/05/2021
  */
 
 (function () {

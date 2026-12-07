@@ -1,7 +1,3 @@
-/**
- *
- * @author chen,shu-bin, created on 08/02/2018
- */
 (function () {
     'use strict';
 

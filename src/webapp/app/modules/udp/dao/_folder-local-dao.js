@@ -1,6 +1,3 @@
-/**
- * @author chen,shu-bin Liao (leoliaolei@gmail.com), created on 9/20/2017
- */
 (function () {
     'use strict';
 

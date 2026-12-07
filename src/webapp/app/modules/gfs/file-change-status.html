@@ -40,7 +40,7 @@
     </uib-tabset>
     <div class="text-right">
         <button type="button" class="btn btn-primary opx-btn-ok me-3" ng-click="$ctrl.submit()"
-                ng-disabled="!$ctrl.model.status || $ctrl.isSaving">{{'gfs.common.sure' | translate}}
+                ng-disabled="!$ctrl.model.status || $ctrl.isSaving || $ctrl.isReadonly()">{{'gfs.common.sure' | translate}}
         </button>
         <button type="button" class="btn btn-default" ng-click="$ctrl.cancel()">{{'gfs.common.cancel' | translate}}
         </button>

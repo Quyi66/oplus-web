@@ -160,9 +160,16 @@ module.exports = (env, argv) => {
 
         performance: {
             hints: 'warning',
-            maxEntrypointSize: 512000,
-            maxAssetSize: 512000,
+            maxEntrypointSize: 1048576,
+            maxAssetSize: 1048576,
             assetFilter: function(assetFilename) {
+                // 只监控应用 bundle；排除静态第三方库与 i18n 数据文件（体积天然较大）
+                if (assetFilename.startsWith('lib/') ||
+                    assetFilename.startsWith('help/') ||
+                    assetFilename.startsWith('node_modules/') ||
+                    assetFilename === 'app/modules/oplus-lang.js') {
+                    return false;
+                }
                 return assetFilename.endsWith('.js') || assetFilename.endsWith('.css');
             }
         },

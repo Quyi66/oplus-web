@@ -1,6 +1,3 @@
-/**
- * @author chen,shu-bin (coding99@163.com), created on 12/19/2017
- */
 (function () {
     'use strict';
 

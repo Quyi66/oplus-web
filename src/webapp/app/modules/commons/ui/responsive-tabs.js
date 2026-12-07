@@ -3,7 +3,6 @@
  * Modified based on
  * https://github.com/gabrieltomescu/bootstrap-responsive-tabs
  * http://home.golden.net/~tomescu/bootstrap-responsive-tabs/demo/
- * @author Leo Liao (leoliaolei@gmail.com), created on 1/2/2019
  */
 (function ($) {
     $.fn.responsiveTabs = function (options) {

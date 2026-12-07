@@ -1,6 +1,5 @@
 /*!
  * 用户选择弹出框
- * @author Joker liu (qdjoker@hpcmb.com), created on 03/05/2019
  */
 
 (function () {

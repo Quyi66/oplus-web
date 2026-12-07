@@ -1,6 +1,3 @@
-/**
- * @author chenrongji, created on 2021-04-02
- */
 (function () {
     'use strict';
 

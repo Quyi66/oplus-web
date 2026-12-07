@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/5/24, created
- */
 (function () {
     'use strict';
 
@@ -232,9 +229,6 @@
             });
         }
 
-        /**
-         *
-         */
         function drawLines() {
             $('.leader-line').remove();
             // console.log('drawLines');

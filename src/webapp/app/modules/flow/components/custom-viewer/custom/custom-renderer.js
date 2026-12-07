@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2022-06-30.
- */
 
 /* eslint-disable consistent-return */
 /* eslint-disable no-use-before-define */

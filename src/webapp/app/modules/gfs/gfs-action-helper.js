@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), 2020-02-28, extracted from gfs-action.directive.js
- */
 (function () {
     'use strict';
 
@@ -226,7 +223,7 @@
                         cfg.repo = config.repo;
                         cfg.dir = config.dir;
                         cfg.path = config.path;
-                        cfg.id = config.id;
+                        cfg.externalRepoId = config.id;
                         return cfg;
                     }
                 }
@@ -241,7 +238,7 @@
             var modal = modalHelper.openModal({
                 templateUrl: 'app/modules/gfs/gfile-repo-list.html',
                 controllerAs: '$ctrl',
-                size: 'md',
+                size: 'lg',
                 controller: 'GfileEditCtrl',
                 backdrop: 'static',
                 resolve: {
@@ -259,7 +256,7 @@
                         cfg.repo = config.repo;
                         cfg.dir = config.dir;
                         cfg.path = config.path;
-                        cfg.id = config.id;
+                        cfg.onRepoChange = config.callback;
                         return cfg;
                     }
                 }

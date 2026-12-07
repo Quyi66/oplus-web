@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/5/23, created
- */
 (function () {
     'use strict';
     angular.module('oplus.commons').service('processBuilder', ['$translate', processBuilder]);
@@ -51,9 +48,6 @@
 
     }
 
-    /**
-     *
-     */
     function processBuilder($translate) {
         this.toPlaybook = toPlaybook;
         this.toInventory = toInventory;

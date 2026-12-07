@@ -7,7 +7,6 @@
  * @description Responsive tables plug-in for DataTables
  * @version     2.2.3
  * @file        dataTables.responsive.js
- * @author      SpryMedia Ltd (www.sprymedia.co.uk)
  * @contact     www.sprymedia.co.uk/contact
  * @copyright   Copyright 2014-2018 SpryMedia Ltd.
  *

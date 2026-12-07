@@ -1,7 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-04-02
- * @author Leo Liao (leoliaolei@gmail.com), 2021-04-21, rename from jao-host-selector
- */
 (function () {
     'use strict';
 

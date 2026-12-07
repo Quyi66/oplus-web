@@ -1,6 +1,5 @@
 /**
  *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020/04/08
  * TODO: in development
  */
 (function () {

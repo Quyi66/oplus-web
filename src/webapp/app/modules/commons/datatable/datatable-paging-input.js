@@ -7,8 +7,6 @@
  *
  *  @name Navigation with text input
  *  @summary Shows an input element into which the user can type a page number
- *  @author [Allan Jardine](http://sprymedia.co.uk)
- *  @author [Gordey Doronin](http://github.com/GDoronin)
  *
  *  @example
  *    $(document).ready(function() {

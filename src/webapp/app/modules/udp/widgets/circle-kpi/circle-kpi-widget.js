@@ -1,7 +1,3 @@
-/**
- *
- * @author yangbin, created on 5/12/2023
- */
 (function () {
     'use strict';
 

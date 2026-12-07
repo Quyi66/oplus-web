@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2022-06-28.
- */
 
 flowState.$inject = ['$stateProvider']
 export default function flowState($stateProvider) {

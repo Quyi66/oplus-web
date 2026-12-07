@@ -3,7 +3,6 @@
  *
  * 租户用户列表
  *
- * @author Joker liu (qdjoker@hpcmb.com), created on 01/05/2021
  */
 
 (function () {

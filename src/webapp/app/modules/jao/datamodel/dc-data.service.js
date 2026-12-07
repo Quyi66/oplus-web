@@ -1,6 +1,3 @@
-/**
- * @author mr.kongqi@gmail.com,2021/9/3 14:00,created
- */
 (function () {
     'use strict';
 

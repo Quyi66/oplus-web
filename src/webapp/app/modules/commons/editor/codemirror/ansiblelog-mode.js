@@ -1,5 +1,4 @@
 /**
- * @author Leo Liao(leoliaolei@gmail.com), 2022/1/9, created
  * @modified Performance optimization, 2024
  */
 /* Example definition of a simple mode that understands a subset of

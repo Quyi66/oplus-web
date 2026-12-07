@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 7/31/2017
- */
 (function () {
     'use strict';
 
@@ -169,7 +165,6 @@
 
         /**
          * 解析组合数据集
-         * @author Li, Bobing
          * @param {object} params
          * @param {object} config
          *      joinx: {

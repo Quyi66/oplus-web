@@ -19,9 +19,9 @@ Oplus 是一个无代理模式的自动化运维平台，可以助力完成系�
 
 ## 环境要求
 
-- **Node.js**: 10.24.1 (推荐)
-- **npm**: 6.14.12
-- **Gulp**: 3.9.1 (通过npm自动安装)
+- **Node.js**: >=18.0.0（见 package.json `engines`）
+- **npm**: >=9.0.0
+- **依赖**: 依赖已提交至仓库，支持内网离线编译（编译过程无需访问网络）
 
 ## 快速开始
 
@@ -35,12 +35,15 @@ npm install
 ### 2. 构建项目
 
 ```bash
-# 构建开发版本
-npm run build-dev
-
-# 或构建生产版本
+# 构建生产版本（等价于 npm run build）
 npm run build
+
+# 或使用 make 构建并打包 Docker 镜像（推荐）
+make container VERSION=1.1
 ```
+
+> 说明：`make container` / `make all` 会先编译 `flow` 模块（webpack 5 独立构建），
+> 再执行主构建（webpack 5）并打包镜像。详见 [构建流程](#构建流程)。
 
 ### 3. 启动开发服务器
 
@@ -66,39 +69,69 @@ oplus-modules/
 │       │   └── modules/        # 功能模块
 │       │       ├── acm/        # 资产管理
 │       │       ├── dts/        # 数据采集
-│       │       ├── jao/        # 作业编排  
+│       │       ├── jao/        # 作业编排
+│       │       ├── flow/       # 流程编排（独立 webpack 5 构建）
+│       │       │   └── dist/   # flow 模块独立编译产物
 │       │       ├── udp/        # 低代码开发
 │       │       └── ...         # 其他模块
 │       ├── content/            # 样式和静态资源
-│       ├── i18n/              # 国际化文件
-│       └── index.html         # 主页面
-├── dist/                      # 构建输出目录
-├── docs/                      # 项目文档
-├── gulpfile.js               # 构建配置
-├── package.json              # 依赖配置
-└── README.md                 # 本文档
+│       ├── i18n/               # 国际化文件（zh-cn / en）
+│       └── index.html          # 主页面
+├── container/                  # Docker 镜像构建配置
+├── dist/                       # 构建输出目录
+├── docs/                       # 项目文档
+├── webpack.config.js           # 主构建配置（webpack 5，传统 script 标签模式）
+├── Makefile                    # 构建任务（make all / container / flow）
+├── package.json                # 依赖配置
+└── README.md                   # 本文档
 ```
 
 ## 开发指南
 
+### 构建流程
+
+项目采用「主构建 + 独立模块构建」的两级构建方式：
+
+1. **flow 模块**（独立构建）：`src/webapp/app/modules/flow/` 拥有自己的 `package.json` 和 webpack 5 配置，
+   编译产出 `flow/dist/oplus-flow.js` / `oplus-flow.css`，由 `index.html` 通过 script 标签直接引用。
+   这是唯一需要单独编译的模块，其他模块均为主构建直接拷贝源码。
+2. **主构建**（webpack 5，传统 script 标签模式）：`npm run build` 编译 HTML、合并国际化
+   （`I18nCombinePlugin` 从 `src/webapp/i18n/` 生成 `oplus-lang.js`）、拷贝静态资源至 `dist/`。
+
+`make all` / `make container` 已内置该顺序：先 `make flow` 编译 flow 模块，再执行主构建。
+
 ### 可用命令
 
 ```bash
+# Make 构建（推荐）
+make all                 # 生成合并文档 + 编译 flow + 主构建 + 打包镜像
+make flow                # 仅编译 flow 模块（自动补齐依赖）
+make container VERSION=x # 编译 flow + 主构建 + 打包 Docker 镜像
+make container-start     # 创建并启动容器
+make container-dev-start # 开发模式：挂载宿主 dist 目录
+make container-stop      # 停止并删除容器
+make clean               # 清理构建结果和临时文件
+
 # 开发相关
 npm run dev              # 开发模式构建和监听
-npm run dev-simple       # 简化开发模式
 npm run build-dev        # 构建开发版本
 npm run serve            # 启动开发服务器
-npm run watch            # 监听文件变化
+npm run watch            # 监听文件变化（等价于 npm run dev）
 
-# 构建相关  
+# 构建相关
 npm run build            # 构建生产版本
 npm run clean            # 清理构建文件
-npm run dist             # 打包发布版本
+npm run dist             # 打包发布版本（等价于 npm run build）
+
+# 构建分析
+npm run analyze          # 构建并输出 webpack-bundle-analyzer 报告
+npm run optimize:build   # 构建并优化 dist 体积
+npm run analyze:static   # 静态资源体积分析
 
 # 工具相关
 npm run translator       # 启动翻译工具
 npm run detect-cn        # 检测中文文本
+npm run combine          # 生成合并版用户文档（docsify-combine）
 ```
 
 ### 模块开发
@@ -115,18 +148,21 @@ npm run detect-cn        # 检测中文文本
 项目支持多语言，语言文件位于 `src/webapp/i18n/` 目录：
 
 - `zh-cn/` - 简体中文
-- `zh-tw/` - 繁体中文  
 - `en/` - 英文
+
+构建时 `I18nCombinePlugin` 会合并各语言 JSON 生成 `app/modules/oplus-lang.js`，`index.html` 通过 script 标签加载。
+
+> 注意：已移除繁体中文（zh-tw）切换功能及相关依赖（OpenCC）。如需新增语言，在 `src/webapp/i18n/` 下添加对应目录的 JSON 文件即可。
 
 ## 常见问题
 
 ### Node.js 版本问题
 
-推荐使用 Node.js 10.24.1，如遇到版本兼容问题：
+主构建基于 webpack 5，要求 Node >=18（见 package.json `engines`）。flow 模块已同步升级到 webpack 5，同样要求 Node >=18，无需额外参数：
 
 ```bash
-# 使用 nvm 切换版本
-nvm use 10.24.1
+# 单独编译 flow（已与主构建同为 webpack 5，无需 --openssl-legacy-provider）
+npm run build --prefix src/webapp/app/modules/flow
 ```
 
 ### /oplus/base 路径访问问题
@@ -139,27 +175,31 @@ nvm use 10.24.1
 
 ### 内存不足问题
 
-如果构建时遇到内存不足错误，npm scripts 已配置增加内存限制：
+如果构建时遇到内存不足错误，可通过环境变量增加 Node 内存限制：
 
 ```bash
-# 自动使用 --max-old-space-size=4096
-npm run build
+# 手动设置 Node 内存上限（例如 4GB）
+NODE_OPTIONS="--max-old-space-size=4096" npm run build
 ```
+
+> 注意：主构建为 webpack 5，Node 引擎要求 `>=18`（见 package.json `engines`）。
 
 ## 技术栈
 
 - **前端框架**: AngularJS 1.5.8
 - **UI组件**: Bootstrap 3.3.7
 - **路由**: UI-Router
-- **构建工具**: Gulp 3.9.1
+- **主构建工具**: Webpack 5（传统 script 标签模式）
+- **flow 模块构建**: Webpack 5（独立构建）
 - **样式**: SCSS
 - **模块化**: AMD/UMD
+- **容器化**: Docker（麒麟 Kylin Server + Nginx）
 
 ## 文档
 
-- [用户指南](docs/OplusUserGuide_3.0.md) - 详细的功能使用说明
-- [开发文档](README-DOCKER.md) - 开发环境和构建说明
-- [修复记录](FIX_SUMMARY.md) - 问题修复历史记录
+- 用户指南位于 `src/webapp/help/`，可通过 `npm run combine` 重新生成合并版文档
+- [部署文档](DEPLOYMENT.md) - Docker 镜像部署说明
+- [变更记录](CHANGES.md) - 版本变更历史
 
 ## 支持与反馈
 
@@ -171,6 +211,7 @@ npm run build
 
 ## 更新日志
 
+- **2026-08**: 移除繁体中文（zh-tw）切换功能及相关依赖（OpenCC）；新增 `make flow` 目标，`make all` / `make container` 先编译 flow 模块；flow 模块由 webpack 4 升级到 webpack 5，与主构建版本一致
 - **2025-01-12**: 修复 `/oplus/base` 路径访问问题，完善开发服务器配置
 - **2024**: 完成从 Bower 到 NPM 的依赖迁移，解决各种构建问题
 

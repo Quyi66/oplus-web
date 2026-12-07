@@ -1,7 +1,3 @@
-/**
- *
- * @author Joker Liu (qdjoker@126.com), created on 04/27/2020
- */
 (function () {
 
     /**

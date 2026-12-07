@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/12, created
- */
 (function () {
     'use strict';
     angular.module('oplus.udp').service('appletRegistry', ['$q', '$translate', '$state', 'restUtils', 'currentUser', 'themeService', 'appletRouter', appletRegistry]);

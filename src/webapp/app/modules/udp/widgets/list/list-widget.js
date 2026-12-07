@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 10/10/2017
- */
 (function () {
     angular.module('oplus.udp').run(['i18nService', '$translate', 'widgetFactory', 'widgetDataUtil', 'widgetInteraction', 'widgetUiHelper', 'repeatedItemsWidgetBuilder', 'devel', listWidget]);
 

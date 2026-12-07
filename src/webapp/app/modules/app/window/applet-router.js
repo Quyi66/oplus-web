@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/17, created
- */
 (function () {
         'use strict';
         angular.module('oplus.udp').service('appletRouter', ['$state', '$stateRegistry', appletRouter]);
@@ -150,6 +147,7 @@
                     var oldStateDecl = $state.get(stateName);
                     if (!oldStateDecl) {
                         console.warn('updateStateForCodeDefinedApplet: Cannot find state of "%s" for applet "%s"', stateName, appletCode);
+                        return;
                     }
                     if (modifiedStates.indexOf(stateName) > -1) {
                         // console.log('...UpdateSystemDefinedState.OmitModifiedState: applet=' + appletCode + ', state=' + stateName);

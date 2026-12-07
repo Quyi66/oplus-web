@@ -1,6 +1,3 @@
-/**
- * @author leoliaolei@gmail.com, 2020/09/16, modified
- */
 (function () {
     var callWithJQuery;
 

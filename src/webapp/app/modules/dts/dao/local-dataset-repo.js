@@ -1,8 +1,4 @@
 "use strict";
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 02/06/2018
- */
 (function () {
     'use strict';
 

@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2021/08/23
- */
 (function () {
     'use strict';
     angular.module('oplus.commons')
@@ -133,11 +129,6 @@
             var htmlDefs = [
                 {urlPattern: /^app\/.*\.html$/}
             ];
-            var openccI18nDefs = [
-                // { urlPattern: / Regex Pattern / [, dataKeys: [ Data Keys need to be translated ]](optional) }
-                { urlPattern: /http[s]?:\/\/.*(\/gfs\/api\/gfs\/v2\/.*\/r\/.*\/.*)/, dataKeys: ['name', 'description'] },
-                // { urlPattern: /http[s]?:\/\/.*(\/udp\/api\/udp\/pages\/.*)/, dataKeys: ['html'] }
-            ];
             var noI18nPageUrl = [
                 {urlPattern: /applets\/.*\/mgmt\/data\/models\/data\/model\/edit/ }
             ]
@@ -226,17 +217,6 @@
                                 break;
                             }
                         }
-                    }
-
-                    // opencc
-                    if (i18nService) {
-                        _.forEach(openccI18nDefs, function (item) {
-                            if (item.urlPattern.test(url)) {
-                                if (item.dataKeys)
-                                    resp.data = i18nService.translateTwp(resp.data, item.dataKeys);
-                            } else
-                                resp.data = i18nService.translateTwp(resp.data);
-                        });
                     }
 
                     return resp;

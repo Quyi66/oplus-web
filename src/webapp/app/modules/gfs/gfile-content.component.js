@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-03
- */
 (function () {
     'use strict';
 
@@ -56,6 +53,7 @@
         };
 
         this.$onInit = function () {
+            that.isReadonly = isReadonly();
             if (that.file) {
                 // console.log('Init GfileContentCtrl by file Object');
                 init();
@@ -65,6 +63,13 @@
                 throw new Error('ProgramError: Both file and path are empty.')
             }
         };
+
+        function isReadonly() {
+            var file = that.file || {};
+            var repoType = that.repoType || file.repoType || 'git';
+            return repoType.toLowerCase() !== 'staticfs' &&
+                (gfileService.isReadonlyPath(that.path) || gfileService.isReadonlyPath(file.path));
+        }
 
         function refreshContent() {
             gfileService.getFileInfo(that.repoType, that.repo, that.path, true).then(function (data) {
@@ -101,7 +106,7 @@
                 });
             } else if (mime.indexOf('markdown') > -1) {
                 that.renderView = 'markdown';
-                if (that.options.editable) that.viewMode = that.options.editable === false ? VIEW_MODE_RENDER : VIEW_MODE_RAW;
+                if (that.options.editable && !that.isReadonly) that.viewMode = VIEW_MODE_RAW;
             } else if (isPlaybook(that.file)) {
                 that.renderView = 'playbook';
                 that.viewMode = VIEW_MODE_RAW;
@@ -145,7 +150,7 @@
                 window.luckysheet.create({
                     container: 'js-sheet-content',
                     showinfobar: false,
-                    lang: 'zh_tw',
+                    lang: 'zh_cn',
                     data: exportJson.sheets,
                     title: exportJson.info.name,
                     userInfo: exportJson.info.name.creator
@@ -157,10 +162,11 @@
         function init() {
             var apiPath = encodeURIComponent(that.file.downloadUri);
             var mime = that.file.mime;
+            that.isReadonly = isReadonly();
             that.file.url = restUtils.getApiUrl('gfs', apiPath);
             determineViewMode(that.file);
             that.cmOptions.mode = detectCmMode(that.file.name) || '';
-            that.cmOptions.readOnly = !that.options.editable || !gfileService.isFileContentEditable(mime);
+            that.cmOptions.readOnly = that.isReadonly || !that.options.editable || !gfileService.isFileContentEditable(mime);
         }
 
         function switchViewMode() {
@@ -174,6 +180,9 @@
         }
 
         function editFile() {
+            if (that.isReadonly || !that.relFile) {
+                return;
+            }
             var config = {
                 repoType: that.relFile.repoType || 'staticfs',
                 repo: that.relFile.repo,

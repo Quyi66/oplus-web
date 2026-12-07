@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/27, created
- */
 (function () {
     'use strict';
     angular.module('oplus.main').service('mainInit',['messageService', 'tenantConfigInit', 'windowInit', 'i18nService', 'currentUser', mainInit]);

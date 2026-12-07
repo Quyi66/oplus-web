@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/5/25, created
- */
 (function () {
     'use strict';
     /**
@@ -20,9 +17,6 @@
     });
 
 
-    /**
-     *
-     */
     function opParamTableCtrl($scope, $element) {
         var that = this;
         this.addParam = addParam;

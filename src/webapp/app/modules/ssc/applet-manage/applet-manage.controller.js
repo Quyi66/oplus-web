@@ -1,7 +1,3 @@
-/**
- *
- * @author yangbin@famessoft.com, created on 2023/10/08
- */
 (function () {
     'use strict';
 
@@ -77,13 +73,17 @@
                     orderable: false,
                     render: function (data, type, row, meta) {
                         var param = angular.toJson({id: row.id});
-                        return ' <button uaa-has-permission="adm:view:*" type="submit" ui-sref=app.ssc.config.applet-manage.detail(' + param + ') class="btn btn-default btn-sm">' +
+                        var copyButton = '';
+                        if (!isInternalStateApplet(row)) {
+                            copyButton = ' <button type="submit" ui-sref=app.ssc.config.applet-manage.copy(' + param + ') class="btn btn-warning btn-sm">' +
+                                '     <span class="hidden-sm-down">' + $translate.instant("common.entity.action.copy") + '</span>' +
+                                ' </button>';
+                        }
+                        return ' <button type="submit" ui-sref=app.ssc.config.applet-manage.detail(' + param + ') class="btn btn-default btn-sm">' +
                             '     <span class="hidden-sm-down">' + $translate.instant("common.entity.action.view") + '</span>' +
                             ' </button>' +
-                            ' <button uaa-has-permission="adm:edit:*" type="submit" ui-sref=app.ssc.config.applet-manage.copy(' + param + ') class="btn btn-warning btn-sm">' +
-                            '     <span class="hidden-sm-down">' + $translate.instant("common.entity.action.copy") + '</span>' +
-                            ' </button>' +
-                            ' <button uaa-has-permission="adm:edit:*" type="submit" ui-sref=app.ssc.config.applet-manage.delete(' + param + ') class="btn btn-danger btn-sm">' +
+                            copyButton +
+                            ' <button type="submit" ui-sref=app.ssc.config.applet-manage.delete(' + param + ') class="btn btn-danger btn-sm">' +
                             '     <span class="hidden-sm-down">' + $translate.instant("common.entity.action.delete") + '</span>' +
                             ' </button>';
                     },
@@ -103,6 +103,10 @@
                 buttons: ['reload']
             };
 
+        }
+
+        function isInternalStateApplet(applet) {
+            return angular.isString(applet.entry) && /^(app\.|#\/)/.test(applet.entry);
         }
 
 
@@ -136,10 +140,10 @@
                     searchable: false,
                     orderable: false,
                     render: function (data, type, row, meta) {
-                        return ' <button uaa-has-permission="adm:edit:*" ng-click="$ctrl.recoverRecycle(\'' + row.appletCode + '\')" class="btn btn-warning btn-sm">' +
+                        return ' <button ng-click="$ctrl.recoverRecycle(\'' + row.appletCode + '\')" class="btn btn-warning btn-sm">' +
                             '     <span class="hidden-sm-down">' + $translate.instant("adm.applet.recover") + '</span>' +
                             ' </button>' +
-                            ' <button uaa-has-permission="adm:edit:*" ng-click="$ctrl.deleteRecycle(\'' + row.appletCode + '\')" class="btn btn-danger btn-sm">' +
+                            ' <button ng-click="$ctrl.deleteRecycle(\'' + row.appletCode + '\')" class="btn btn-danger btn-sm">' +
                             '     <span class="hidden-sm-down">' + $translate.instant("common.entity.action.delete") + '</span>' +
                             ' </button>';
                     },

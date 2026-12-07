@@ -2,7 +2,6 @@
  * Widget for pie chart
  * <uwidget uw-type="piechart" uw-props='{"ds":"sampleDS","fields":[{"name":"a",label:"A",hidden:""},{"name":"b",label:"B"}]}''/>
  *
- * @author Leo Liao (leoliaolei@gmail.com), created on 6/20/2017
  */
 (function () {
     'use strict';

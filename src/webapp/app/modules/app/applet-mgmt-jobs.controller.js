@@ -1,8 +1,3 @@
-/**
- *
- * @author chy, created on 2020 / 10 / 12
- *
- */
 (function () {
     'use strict';
 

@@ -135,7 +135,7 @@ function readI18nFiles() {
 
 /**
  * Load all translations from i18n JSON files and flatten the keys.
- * @return {[{key:string,trans:{"zh-cn":string,"zh-tw":string}}]}
+ * @return {[{key:string,trans:{"zh-cn":string}}]}
  */
 function loadAllTrans() {
     var languages = readI18nFiles();
@@ -161,7 +161,7 @@ function loadAllTrans() {
 
 /**
  *
- * @param {[{key:string,trans:{'zh-cn':string,'zh-tw':string,'en':string}}]} trans All translation data
+ * @param {[{key:string,trans:{'zh-cn':string,'en':string}}]} trans All translation data
  * @return {Promise<{langs:[string], keyCount:number, fileCount:number}>}
  */
 function saveAllTrans(trans) {
@@ -333,7 +333,7 @@ function remove(key) {
 
 /**
  *
- * @param {[{key:string,trans:{'zh-cn':string,'zh-tw':string,'en':string}}]} trans All translation data
+ * @param {[{key:string,trans:{'zh-cn':string,'en':string}}]} trans All translation data
  * @return {[{lang:string,module:string,file:string,content:string}]}
  */
 function parseTrans(trans) {

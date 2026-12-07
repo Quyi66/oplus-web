@@ -1,6 +1,5 @@
 ﻿/**
  *
- * @author Leo Liao (leoliaolei@gmail.com), 2021/12/18, extracted from header.component
  */
 (function () {
     'use strict';
@@ -101,8 +100,6 @@
         }
 
 
-        /**
-         */
         function getAvatarUrl() {
             var imageUrl = that.currentUser.avatar;
             // console.log("Run getAvatarUrl and avatarRefreshFlags length = " + vm.avatarRefreshFlags.length + "  imageUrl = " + imageUrl);
@@ -113,8 +110,6 @@
             }
         }
 
-        /**
-         */
         function refreshAvatar() {
             if (that.avatarRefreshFlags.length === 0) {
                 that.avatarRefreshFlags.push(0);

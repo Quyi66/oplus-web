@@ -1,5 +1,4 @@
 /**
- * @author yangbin
  * @date 2022-09-17 created
  */
 (function () {

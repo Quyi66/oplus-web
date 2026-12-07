@@ -6,48 +6,48 @@
         <div class="opx-sidebar-body">
             <div class="opx-treenav">
 
-                <div class="opx-treenav-item" uaa-has-permission="sysadmin:user:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="sysadmin:user:*">
                     <a ui-sref="app.ssc.user" ui-sref-active="active">
                         <i class="fa fa-fw fa-users-cog"></i> {{'sys_userManagement.home.title' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.config.team" ui-sref-active="active">
                         <i class="fa fa-fw fa-sitemap"></i> {{'adm.menu.teams' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.config.patrol-assign" ui-sref-active="active">
                         <i class="fa fa-fw fa-tasks"></i> 模版分配
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item">
                     <a ui-sref="app.ssc.config.applet-manage" ui-sref-active="active">
                         <i class="fa fa-fw fa-archive"></i> {{'ssc.applet.manage' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.config.tag" ui-sref-active="active">
                         <i class="fa fa-fw fa-tags"></i> {{'adm.menu.tags' | translate}}
                     </a>
                 </div>
 
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.config.param" ui-sref-active="active">
                         <i class="fa fa-brackets-curly fa-fw"></i> {{'adm.menu.params' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item">
                     <a ui-sref="app.ssc.appres" ui-sref-active="active">
                         <i class="fa fa-fw fa-boxes"></i> {{ 'adm.menu.appres' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.config.email" ui-sref-active="active">
                         <i class="fa fa-fw fa-mail-bulk"></i> {{ 'adm.content.electronic_mail' | translate}}
                     </a>
                 </div>
-                <div class="opx-treenav-item" uaa-has-permission="dts:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="dts:view:*">
                     <a ui-sref="app.ssc.datasource" ui-sref-active="active">
                         <i class="fa fa-fw fa-code-branch"></i> {{ 'dts.datasource.title' | translate}}
                     </a>
@@ -57,7 +57,7 @@
                 <!--                      <i class="fa fa-fw fa-tags"></i> {{'global.menu.admin.dataPermissionManagement' | translate}}-->
                 <!--                    </a>-->
                 <!--                </div>-->
-                <div class="opx-treenav-item" uaa-has-permission="adm:view:*">
+                <div class="opx-treenav-item" ng-if="$root.$global.currentUser.hasRole('ROLE_ADMIN')" uaa-has-permission="adm:view:*">
                     <a ui-sref="app.ssc.engine" ui-sref-active="active">
                         <i class="fa fa-car-battery"></i> {{'adm.engine.title' | translate}}
                     </a>

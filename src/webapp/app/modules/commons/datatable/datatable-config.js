@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 12/22/2017
- */
 (function ($) {
     'use strict';
     angular.module('oplus.commons').run(['$translate', function ($translate) {

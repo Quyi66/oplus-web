@@ -1,6 +1,5 @@
 /**
  * This is a pivot widget
- * @author Leo Liao (leoliaolei@gmail.com), created on 3/30/2018
  */
 
 (function () {

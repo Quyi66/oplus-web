@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 6/20/2017
- */
 
 (function () {
     angular.module('oplus.udp').service('widgetDataInterface', widgetDataInterface);

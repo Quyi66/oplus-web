@@ -31,7 +31,8 @@
 </div>
 <div class="modal-footer">
     <button class="btn btn-primary opx-btn-ok" type="button" ng-click="$ctrl.saveClose()"
-            ng-disabled="($ctrl.isNew && !$ctrl.fileInfo.file) || $ctrl.isSaving">{{'gfs.common.sure' | translate}}
+            ng-if="!$ctrl.isReadonly" ng-disabled="($ctrl.isNew && !$ctrl.fileInfo.file) || $ctrl.isSaving">
+        {{'gfs.common.sure' | translate}}
     </button>
     <button class="btn btn-default opx-btn-cancel" type="button" ng-click="$ctrl.cancel()">{{'gfs.common.cancel' | translate}}</button>
 </div>

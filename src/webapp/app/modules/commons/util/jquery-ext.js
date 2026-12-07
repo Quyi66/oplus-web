@@ -1,6 +1,5 @@
 /**
  * JQuery extension
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020/04/20
  */
 (function ($) {
     /**

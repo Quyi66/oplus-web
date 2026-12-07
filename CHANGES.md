@@ -7,6 +7,23 @@
 **Legend:** 
 `(+)` new, `(c)` changed, `(e)` `(^)` enhanced, `(*)` bug fixed
 
+### 2.3.0 (20260801)
+- (-) 移除繁体中文（zh-tw）切换功能及 OpenCC 依赖（运行时 i18n、dev/translator、tools/i18n/opencc、help 页）
+- (c) 修复 flow 模块构建：恢复 import 式 `flow.module.js`（2025 重构破坏了模块创建），修复 vendored `bpmn-js-token-simulation` 的 min-dom@0.2.0 解析
+- (c) 重新构建 flow 模块产物 `flow/dist/oplus-flow.js`，移除内嵌 zh-tw 翻译
+- (c) 清理 `oplus-lang.js`、`mac-message-panel.html` 等遗留 zh-tw 引用
+- (+) 新增 Makefile `flow` 目标；`make all` / `make container` 先编译 flow 模块再执行主构建
+- (c) 消除 flow 构建警告：Dart Sass `legacy-js-api` 弃用提示（`silenceDeprecations`）、webpack 资产体积性能提示（`performance.hints=false`）
+- (c) flow 模块由 webpack 4 升级到 webpack 5（webpack-cli 5 / dev-server 4，loaders 同步升级），与主构建版本一致；移除 `--openssl-legacy-provider` 需求；`customTranslate.js` 去掉 `util` 导入（webpack 5 不再自动 polyfill）
+
+### 2.2.0 (20260731)
+- (+) Docker 多阶段构建：阶段一使用 Node 容器离线编译前端，阶段二基于麒麟镜像 `cr.kylinos.cn/kylin/kylin-server-init:v11-2503` 提供 nginx 静态服务
+- (+) 提交 node_modules 至仓库，支持内网离线编译（编译过程无需访问网络）
+- (c) 编译阶段使用 `--platform=$BUILDPLATFORM` 在构建机原生架构运行，避免 QEMU 模拟导致 npm ci 卡顿
+- (c) 后端代理地址配置简化为 `BACKEND_HOST` + `BACKEND_PORT` 两个环境变量，`BACKEND_URL` 自动生成（兼容旧配置）
+- (+) 新增 Makefile：`make container` / `container-start` / `container-dev-start` / `container-stop` / `clean`
+- (+) npm 使用国内镜像源 `registry.npmmirror.com`，加快依赖安装速度
+
 ### 2.1.0 (20220110)
 - (+) `opx-tree` component
 - (+) Ansible实时输出

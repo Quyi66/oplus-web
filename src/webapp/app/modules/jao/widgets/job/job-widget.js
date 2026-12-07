@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020/02/21
- */
 (function () {
     angular.module('oplus.jao').run(['$window', '$uibModal', 'widgetFactory', 'widgetUiHelper', 'jaoJobService', 'widgetInteraction', 'messageService', '$translate', jobWidget]);
 

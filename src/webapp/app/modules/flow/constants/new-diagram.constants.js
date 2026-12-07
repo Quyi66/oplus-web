@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2022-06-28.
- */
 
 var Ids = require('ids')['default']
 
@@ -26,7 +23,7 @@ return `<?xml version="1.0" encoding="UTF-8"?>
     xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
     xmlns:xsd="http://www.w3.org/2001/XMLSchema"
     xmlns:flowable="http://flowable.org/bpmn"
-    xmlns:oplus="http://famessoft.com/schema/1.0/bpmn"
+    xmlns:oplus="http://chinaclear.com/schema/1.0/bpmn"
     xmlns:ns0="undefined" 
     targetNamespace="http://www.flowable.org/processdef">
     <bpmn:process id="${processId}" isExecutable="true">

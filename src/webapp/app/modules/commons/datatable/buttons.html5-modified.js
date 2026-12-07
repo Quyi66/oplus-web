@@ -5,9 +5,6 @@
  * FileSaver.js (1.3.3) - MIT license
  * Copyright © 2016 Eli Grey - http://eligrey.com
  */
-/**
- * @author leoliaolei, 2022/01/12, modification marked as LEO@
- */
 (function( factory ){
 	if ( typeof define === 'function' && define.amd ) {
 		// AMD

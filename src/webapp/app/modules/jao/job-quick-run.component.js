@@ -1,6 +1,3 @@
-/**
- * @author luohuanjiang created on 2021-04-28
- */
 (function () {
     'use strict';
 
@@ -9,7 +6,7 @@
      */
     angular.module('oplus.jao').component('jaoJobQuickRun', {
         templateUrl: 'app/modules/jao/job-quick-run.html',
-        controller: ['$scope', '$compile', 'messageService', '$uibModal', 'jaoJobService', 'jaoDemo', '$translate', JobQuickRunCtl],
+        controller: ['$scope', '$compile', 'messageService', '$uibModal', 'jaoJobService', 'jaoDemo', '$translate', 'currentUser', 'uaaService', JobQuickRunCtl],
         bindings: {
             jobId: '<',
             jobConfig: '<',
@@ -33,8 +30,14 @@
      * @param {jaoJobService} jaoJobService
      * @param {jaoDemo} jaoDemo
      */
-    function JobQuickRunCtl($scope, $compile, messageService, $uibModal, jaoJobService, jaoDemo, $translate) {
+    function JobQuickRunCtl($scope, $compile, messageService, $uibModal, jaoJobService, jaoDemo, $translate, currentUser, uaaService) {
         var that = this;
+
+        this.canRunJob = function () {
+            return uaaService.isDisabled() ||
+                (that.options && that.options.allowAuthenticatedOperations && currentUser.isAuthenticated) ||
+                currentUser.hasPermission('jao:run:*');
+        };
 
         that.runType = that.runType || '';
 

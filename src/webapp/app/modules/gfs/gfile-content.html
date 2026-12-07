@@ -17,7 +17,7 @@
             <div class="dropdown-menu">
                 <a class="dropdown-item" ng-click="$ctrl.downloadFile()">
                     <i class="fa fa-download"></i> {{'gfs.content.download' | translate}}</a>
-                <a class="dropdown-item" ng-click="$ctrl.editFile()">
+                <a class="dropdown-item" ng-if="!$ctrl.isReadonly" ng-click="$ctrl.editFile()">
                     <i class="fa fa-edit"></i> {{'gfs.vtable.modify_info' | translate}}</a>
                 <a class="dropdown-item" ngclipboard
                    data-clipboard-text="{{$ctrl.file.url}}">

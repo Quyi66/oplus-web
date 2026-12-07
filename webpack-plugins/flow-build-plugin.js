@@ -53,9 +53,9 @@ class FlowBuildPlugin {
                 return;
             }
 
-            // 尝试执行 Flow 模块构建，使用 Node.js 16 兼容模式
-            console.log('🔧 Attempting Flow module build with legacy OpenSSL...');
-            execSync('NODE_OPTIONS="--openssl-legacy-provider" npm run build', { 
+            // 尝试执行 Flow 模块构建
+            console.log('🔧 Attempting Flow module build...');
+            execSync('npm run build', { 
                 cwd: flowPath, 
                 stdio: 'inherit',
                 timeout: 300000 // 5分钟超时
@@ -67,7 +67,7 @@ class FlowBuildPlugin {
         } catch (error) {
             console.warn('⚠️ Flow module build failed, but continuing with main build...');
             console.warn('Flow module error:', error.message);
-            console.warn('💡 You may need to build Flow module separately or use Node.js 16');
+            console.warn('💡 You may need to build Flow module separately');
             
             // 不抛出错误，允许主构建继续
             return;

@@ -1,11 +1,8 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-03
- */
 (function () {
     'use strict';
     angular.module('oplus.gfs').controller('GfileEditCtrl', GfileEditCtrl);
 
-    GfileEditCtrl.$inject = ['$scope', '$state', '$q', 'gfileService', 'config', 'messageService', '$timeout', '$translate', 'modalHelper'];
+    GfileEditCtrl.$inject = ['$scope', '$state', '$q', 'gfileService', 'config', 'messageService', '$timeout', '$translate', 'modalHelper', 'currentUser'];
 
     /**
      *
@@ -17,6 +14,7 @@
      * @param $timeout
      * @param $translate
      * @param modalHelper
+     * @param currentUser
      * @param {string=} config.path For update file
      * @param {string=} config.repoType
      * @param {string=} config.repo For new file
@@ -25,7 +23,7 @@
      * @param {function=} config.cancel Callback when edit canceled
      * @constructor
      */
-    function GfileEditCtrl($scope, $state, $q, gfileService, config, messageService, $timeout, $translate, modalHelper) {
+    function GfileEditCtrl($scope, $state, $q, gfileService, config, messageService, $timeout, $translate, modalHelper, currentUser) {
         var that = this;
         //render code mirror when show content tab
         this.isShowFileContent = false;
@@ -33,6 +31,7 @@
         this.isEditFileContent = false;
         this.repoType = config.repoType;
         this.repo = config.repo;
+        this.isReadonly = isReadonlyPath(config.path) || isReadonlyPath(config.dir);
         this.ngf = {
             pattern: '', maxSize: config.repoType === 'git' ? '100MB' : '1024MB'
         };
@@ -53,35 +52,44 @@
         this.openRepoSettings = openRepoSettings;
         this.deleteModels = deleteModels;
         this.goRepo = goRepo;
-        that.selectedModels = []
+        this.pullExternalRepos = pullExternalRepos;
+        this.requiresRepoAuth = requiresRepoAuth;
+        this.canSaveRepoSettings = canSaveRepoSettings;
 
         loadFile(config);
 
         var columnDefs = [{
-            data: 'repoUrl', title: $translate.instant('gfs.git.type'), render: function (data, type, row, meta) {
-                var repoName = "'" + row.repoName + "'";
-                if (row.id) {
-                    return '<p ng-click="$ctrl.goRepo(' + repoName + ')" class="badge badge-pill badge-info" ><i class="fa fab fa-gitlab">' + " " + $translate.instant('gfs.git.external_repo') + '</i></p>'
-                } else {
-                    return '<p ng-click="$ctrl.goRepo(' + "" + ')" class="badge badge-pill badge-secondary"><i class="fa fa-code-branch">' + " " + $translate.instant('gfs.git.built_repo') + '</i></p>'
-                }
+            data: 'externalRepo', title: $translate.instant('gfs.git.type'), render: function (data, type) {
+                var label = data ? 'gfs.git.external_repo' : 'gfs.git.built_repo';
+                if (type !== 'display') return $translate.instant(label);
+                var style = data ? 'badge-info' : 'badge-secondary';
+                return '<span class="badge badge-pill ' + style + '" translate="' + label + '"></span>';
             }
         }, {
-            data: 'repoName', title: $translate.instant('gfs.git.repo_name')
+            data: 'repoName', title: $translate.instant('gfs.git.repo_name'), render: function (data, type, row, meta) {
+                if (type !== 'display') return data;
+                var rowRef = '$ctrl.repoList[' + meta.row + ']';
+                return '<a href="" ng-click="$ctrl.goRepo(' + rowRef + ')" ng-bind="' + rowRef + '.repoName"></a>';
+            }
         }, {
-            data: 'repoUrl', title: $translate.instant('gfs.git.repo_url')
+            data: 'repoUrl', title: $translate.instant('gfs.git.repo_url'), render: function (data, type, row, meta) {
+                return type === 'display' ? '<span ng-bind="$ctrl.repoList[' + meta.row + '].repoUrl"></span>' : data;
+            }
         }, {
-            data: 'updatedBy', title: $translate.instant('common.entity.detail.update_by')
+            data: 'branch', title: $translate.instant('gfs.git.branch'), render: function (data, type, row, meta) {
+                if (!row.externalRepo) return '';
+                if (type !== 'display') return data || $translate.instant('gfs.git.default_branch');
+                return '<span ng-bind="$ctrl.repoList[' + meta.row + '].branch || (\'gfs.git.default_branch\' | translate)"></span>';
+            }
+        }, {
+            data: 'updatedBy', title: $translate.instant('common.entity.detail.update_by'), render: function (data, type, row, meta) {
+                return type === 'display' ? '<span ng-bind="$ctrl.repoList[' + meta.row + '].updatedBy"></span>' : data;
+            }
         }, {
             data: 'updatedAt',
             title: $translate.instant('common.entity.detail.update_at'),
-            render: function (data, type, row, meta) {
-                var date = row.updatedAt;
-                if (date) {
-                    return $$.formatDate(date, 'YYYY-MM-DD hh:mm:ss');
-                } else {
-                    return $$.formatDate(new Date(), 'YYYY-MM-DD hh:mm:ss');
-                }
+            render: function (data) {
+                return data ? $$.formatDate(data, 'YYYY-MM-DD hh:mm:ss') : '';
             }
         }, {
             data: 'id',
@@ -90,67 +98,108 @@
             searchable: false,
             orderable: false,
             render: function (data, type, row, meta) {
-                var id = "'" + row.id + "'";
-                var repoName = "'" + row.repoName + "'";
-                var isExternalRepo = "disabled=" + row.externalRepo + "";
-                if (row.externalRepo) {
-                    isExternalRepo = "";
-                }
-                // var repoClass = "'{" + "}'";
-                // if (!row.externalRepo) {
-                //     repoClass = "'{" + "disabled" + ":" + "disabled" + "}'";
-                // }
-                // console.log(repoClass)
-                return ' <button ' + isExternalRepo + ' type="submit" ng-click="$ctrl.openRepoSettings(' + id + ')" class="btn btn-default opx-btn-icon opx-btn-flat" uaa-has-permission="gfs:edit:*" title="{{\'common.entity.action.edit\' | translate}}">' + '     <i class="fa fa-pencil"></i>' + ' </button>' + ' <button ' + isExternalRepo + ' type="submit" ng-click="$ctrl.delExternalRepo(' + repoName + ')" class="btn btn-default opx-btn-icon opx-btn-flat" uaa-has-permission="gfs:edit:*" title="{{\'common.entity.action.delete\' | translate}}">' + '     <i class="fa fa-trash-alt"></i>' + ' </button>';
+                if (type !== 'display' || !isManageableRepo(row)) return '';
+                var rowRef = '$ctrl.repoList[' + meta.row + ']';
+                return '<button type="button" ng-click="$ctrl.openRepoSettings(' + rowRef + ')" class="btn btn-default opx-btn-icon opx-btn-flat" ' +
+                    'uaa-has-permission="gfs:view" title="{{\'common.entity.action.edit\' | translate}}"><i class="fa fa-pencil"></i></button>' +
+                    '<button type="button" ng-click="$ctrl.delExternalRepo(' + rowRef + ')" class="btn btn-default opx-btn-icon opx-btn-flat" ' +
+                    'uaa-has-permission="gfs:view" ng-disabled="$ctrl.isDeleting" title="{{\'common.entity.action.delete\' | translate}}">' +
+                    '<i class="fa fa-trash-alt"></i></button>';
             }
         }];
 
         that.tableConfig = {
             columns: columnDefs, data: [externalRepos], selection: {
-                valueData: 'id', labelData: 'repoName', preselected: that.selectedModels, stateFn: function (row) {
-                    return row.repoUrl.indexOf('.git') > -1 ? '' : 'disabled';
+                valueData: 'id', labelData: 'repoName', stateFn: function (row) {
+                    return isManageableRepo(row) ? '' : 'disabled';
                 }
-            }, order: [[4, 'desc']], buttons: ['reload']
+            }, order: [[6, 'desc']], buttons: ['reload']
         };
 
-        function goRepo(dir) {
+        function goRepo(row) {
+            if (!row) return;
+            var dir = row.externalRepo ? gfileService.externalRepoDir(row.repoName) : '';
             cancel();
             $state.go('app.gfs.git_repo_dir', {repo: that.repo, dir: dir});
         }
 
         function externalRepos() {
-            return gfileService.loadCurrentRepo(that.repoType, that.repo);
+            if (!canManageRepos()) return $q.when([]);
+            return gfileService.loadCurrentRepo(that.repoType, that.repo).then(function (repos) {
+                that.repoList = repos;
+                return repos;
+            });
         }
 
-        function delExternalRepo(repoName) {
-            messageService.confirmDanger($translate.instant("gfs.list.delete_sure"), $translate.instant("gfs.git.delete_confirm_reponame", {repoName: repoName}), function () {
-                gfileService.delExternalRepo(that.repoType, that.repo, repoName).then(function (data) {
-                    if (data.result === "success") {
-                        refreshRepo();
-                    }
-                }).catch(function (err) {
-                    messageService.error(err);
-                });
-            })
+        function isManageableRepo(row) {
+            return row && row.externalRepo && row.id;
+        }
+
+        function canManageRepos() {
+            return currentUser.hasPermission('gfs:view');
+        }
+
+        function delExternalRepo(row) {
+            if (!canManageRepos() || !isManageableRepo(row)) return;
+            var label = $translate.instant('gfs.git.delete_confirm_reponame', {repoName: _.escape(row.repoName)});
+            confirmRepoDeletion(label, function () {
+                return gfileService.delExternalRepo(that.repoType, that.repo, row.repoName);
+            });
         }
 
         function deleteModels() {
-            messageService.confirmDanger($translate.instant("gfs.list.delete_sure"), $translate.instant("gfs.git.delete_confirm_select", {count: that.selectedModels.length}), function () {
-                gfileService.delBatchExternalRepo(that.repoType, that.repo, that.selectedModels).then(function (data) {
+            if (!canManageRepos() || !that.repoList) return;
+            var selected = that.tableConfig.selectedItems || [];
+            var ids = that.repoList.filter(function (row) {
+                return isManageableRepo(row) && selected.indexOf(row.id) !== -1;
+            }).map(function (row) {
+                return row.id;
+            });
+            if (!ids.length) return;
+            var label = $translate.instant('gfs.git.delete_confirm_select', {count: ids.length});
+            confirmRepoDeletion(label, function () {
+                return gfileService.delBatchExternalRepo(that.repoType, that.repo, ids);
+            });
+        }
+
+        function confirmRepoDeletion(label, deleteRepos) {
+            messageService.confirmDanger($translate.instant('gfs.list.delete_sure'), label, function () {
+                if (that.isDeleting || !canManageRepos()) return;
+                that.isDeleting = true;
+                deleteRepos().then(function (data) {
                     if (data.result === "success") {
-                        refreshRepo();
-                        messageService.toast("success", $translate.instant('gfs.git.delete_success'));
+                        refreshRepo(!that.isReadonly);
+                        messageService.toast('success', $translate.instant('gfs.git.delete.success'));
                     } else {
-                        messageService.toast("warn", $translate.instant('gfs.git.delete_fail'));
+                        messageService.toast('error', $translate.instant('gfs.git.delete_fail'));
                     }
                 }).catch(function (err) {
-                    messageService.error(err);
+                    messageService.toast('error', $translate.instant('gfs.git.delete_fail'), err.message || err);
+                }).finally(function () {
+                    that.isDeleting = false;
                 });
             });
         }
 
-        function openRepoSettings(id) {
-            var config = {repoType: that.repoType, repo: that.repo, id: id};
+        function pullExternalRepos() {
+            if (that.isPulling || !canManageRepos()) return;
+            that.isPulling = true;
+            gfileService.gitPull(that.repoType, that.repo).then(function (data) {
+                if (data.result === 'success') {
+                    messageService.toast('success', $translate.instant('gfs.git.pull_requested'));
+                    $timeout(refreshRepo, 1000);
+                } else {
+                    messageService.toast('error', $translate.instant('gfs.basic.pull_failed'));
+                }
+            }).catch(function (err) {
+                messageService.toast('error', $translate.instant('gfs.basic.pull_failed'), err.message || err);
+            }).finally(function () {
+                that.isPulling = false;
+            });
+        }
+
+        function openRepoSettings(row) {
+            if (!canManageRepos() || (row && !isManageableRepo(row))) return;
             var modal = modalHelper.openModal({
                 templateUrl: 'app/modules/gfs/gfile-repo-settings.html',
                 controllerAs: '$ctrl',
@@ -158,42 +207,32 @@
                 backdrop: 'static',
                 resolve: {
                     config: function () {
-                        var cfg = {
-                            cancel: function () {
-                                modal.dismiss();
-                            }, success: function (data) {
-                                modal.close(data);
-                            }
+                        return {
+                            repoType: that.repoType,
+                            repo: that.repo,
+                            externalRepo: row,
+                            cancel: function () { modal.dismiss(); },
+                            success: function (data) { modal.close(data); }
                         };
-                        cfg.repoType = config.repoType;
-                        cfg.repo = config.repo;
-                        cfg.id = config.id;
-                        return cfg;
                     }
                 }
             });
-            cancel();
-            modal.result.then(function close(result) {
-                config.callback && config.callback(result);
+            modal.result.then(function close() {
+                $timeout(refreshRepo, 1000);
             }, function dismiss() {
             });
         }
 
         function loadFile(config) {
-            var id = config.id;
-            if (id) {
-                gfileService.loadCurrentRepo(that.repoType, that.repo).then(function (data) {
-                    that.repoList = data;
-                    that.repoList.forEach(function (item) {
-                        if (item.id === id) {
-                            that.externalRepo = item;
-                            that.externalRepo.jobInterval = parseInt(that.externalRepo.jobInterval) || 10;
-                            that.externalRepo.canEdit = false;
-                        }
-                    })
+            if (config.externalRepoId && canManageRepos()) {
+                gfileService.loadCurrentRepo(that.repoType, that.repo).then(function (repos) {
+                    var repo = _.find(repos, {id: config.externalRepoId});
+                    if (isManageableRepo(repo)) setExternalRepo(repo);
+                }).catch(function (err) {
+                    messageService.toast('error', $translate.instant('gfs.settings.init_repo_error'), err.message || err);
                 });
             } else {
-                that.externalRepo = {authType: 'https', jobInterval: 10, repoName: '', canEdit: true};
+                setExternalRepo(config.externalRepo);
             }
             that.path = config.path;
             that.isNew = !config.path;
@@ -212,7 +251,7 @@
             if (config.path && config.isFile) {
                 gfileService.getFileInfo(that.repoType, that.repo, that.path, true).then(function (data) {
                     that.fileInfo = data;
-                    that.isFileContentEditable = gfileService.isFileContentEditable(that.fileInfo.fileContent.mime)
+                    that.isFileContentEditable = !that.isReadonly && gfileService.isFileContentEditable(that.fileInfo.fileContent.mime);
                     // var filename = that.fileInfo.file.name;
                     // that.fileInfo._ext = filename.split('.').pop().toLowerCase();
                 }).catch(function (err) {
@@ -230,6 +269,49 @@
             }
         }
 
+        function setExternalRepo(repo) {
+            if (!repo) {
+                that.externalRepo = {authType: 'https', branch: '', jobInterval: 10, enableInterval: true};
+                return;
+            }
+            that.externalRepo = {
+                id: repo.id,
+                repoName: repo.repoName,
+                repoUrl: repo.repoUrl,
+                branch: repo.branch || '',
+                authType: repo.authType,
+                jobInterval: parseInt(repo.jobInterval, 10) || 10,
+                enableInterval: repo.enableInterval !== false
+            };
+            that.originalRepo = {repoUrl: repo.repoUrl, authType: repo.authType};
+        }
+
+        function requiresRepoAuth() {
+            var repo = that.externalRepo;
+            return !that.originalRepo || repo.repoUrl !== that.originalRepo.repoUrl || repo.authType !== that.originalRepo.authType;
+        }
+
+        function canSaveRepoSettings() {
+            var repo = that.externalRepo;
+            if (!canManageRepos() || !repo || !repo.repoUrl || (that.repoForm && that.repoForm.$invalid)) return false;
+            if (repo.authType === 'ssh') return !requiresRepoAuth() || !!repo.authFile;
+            if (repo.authType !== 'https') return false;
+            if (!requiresRepoAuth() && !repo.authName && !repo.authPass) return true;
+            return !!repo.authName && !!repo.authPass;
+        }
+
+        function isReadonlyPath(path) {
+            return (that.repoType || '').toLowerCase() !== 'staticfs' && gfileService.isReadonlyPath(path);
+        }
+
+        function isReadonlyTarget(dir, name) {
+            return isReadonlyPath(dir ? dir + '/' + name : name);
+        }
+
+        function warnReadonly() {
+            messageService.toast('warning', $translate.instant('gfs.git.readonly_path'));
+        }
+
         function showFileContent() {
             console.log('showFileContent', that.isShowFileContent);
             $timeout(function () {
@@ -238,6 +320,7 @@
         }
 
         function editFileContent() {
+            if (that.isReadonly) return;
             if (!that.isEditFileContent) {
                 that.isEditFileContent = true;
             }
@@ -260,6 +343,14 @@
         }
 
         function saveClose() {
+            var fileInfo = that.fileInfo;
+            if (that.isReadonly || (that.isNew && (isReadonlyTarget(fileInfo.dir, fileInfo.name) ||
+                [].concat(fileInfo.file || []).some(function (file) {
+                    return isReadonlyTarget(fileInfo.dir, file.name);
+                })))) {
+                warnReadonly();
+                return;
+            }
             that.isSaving = true;
             if (that.isNew) {
                 if (!that.fileInfo.file) {
@@ -333,6 +424,7 @@
         }
 
         function resetJGit() {
+            if (!currentUser.hasPermission('sysadmin:*:*')) return;
             gfileService.resetJgit(that.repoType, that.repo).then(function (data) {
                 if (data) {
                     gfileService.jgitInfo(that.repoType, that.repo).then(function (data) {
@@ -361,25 +453,45 @@
         }
 
         function saveSettingsClose() {
-            if (!that.externalRepo.jobInterval) {
-                that.externalRepo.jobInterval = 10;
+            if (that.isSaving || !canSaveRepoSettings()) return;
+            var repo = that.externalRepo;
+            var payload = {
+                repoUrl: repo.repoUrl,
+                branch: repo.branch || '',
+                authType: repo.authType,
+                jobInterval: repo.jobInterval || 10,
+                enableInterval: repo.enableInterval,
+                enableExternal: true
+            };
+            if (repo.id) payload.id = repo.id;
+            if (repo.repoName) payload.repoName = repo.repoName;
+            if (repo.authType === 'https' && repo.authName && repo.authPass) {
+                payload.authName = repo.authName;
+                payload.authPass = repo.authPass;
             }
-            messageService.confirmDanger($translate.instant("gfs.settings.init_repo_confirm"), $translate.instant("gfs.settings.init_repo_confirm_info", {repoUrl: that.externalRepo.repoUrl}), function () {
-                gfileService.initGitRepo(that.repo, that.externalRepo).then(function (data) {
-                    that.isSaving = false;
-                    config.success && config.success(data);
-                    refreshState();
-                    messageService.toast('success', $translate.instant('gfs.settings.init_repo_success'));
+            if (repo.authType === 'ssh' && repo.authFile) payload.authFile = repo.authFile;
+
+            var label = $translate.instant('gfs.settings.init_repo_confirm_info', {repoUrl: _.escape(payload.repoUrl)});
+            messageService.confirmDanger($translate.instant('gfs.settings.init_repo_confirm'), label, function () {
+                if (that.isSaving || !canManageRepos()) return;
+                that.isSaving = true;
+                gfileService.initGitRepo(that.repo, payload).then(function (data) {
+                    if (data.result === 'success') {
+                        config.success && config.success(data);
+                        messageService.toast('success', $translate.instant('gfs.settings.init_repo_success'));
+                    } else {
+                        messageService.toast('error', $translate.instant('gfs.settings.init_repo_error'));
+                    }
                 }).catch(function (err) {
+                    messageService.toast('error', $translate.instant('gfs.settings.init_repo_error'), err.message || err);
+                }).finally(function () {
                     that.isSaving = false;
-                    // throw err;
-                    messageService.toast('error', $translate.instant('gfs.settings.init_repo_error') + ":" + err);
                 });
-            })
+            });
         }
 
         function resetSettingClose() {
-            that.externalRepo = {"enableExternal": false}
+            if (!currentUser.hasPermission('sysadmin:*:*')) return;
             messageService.confirmDanger($translate.instant("gfs.settings.reset_repo_confirm"), $translate.instant("gfs.settings.reset_repo_confirm_info"), function () {
                 gfileService.initBuiltinRepo().then(function (data) {
                     that.isSaving = false;
@@ -394,10 +506,9 @@
             })
         }
 
-        function refreshRepo() {
-            $timeout(function () {
-                that.tableConfig.reloadData();
-            }, 1000);
+        function refreshRepo(refreshDirectory) {
+            if (that.tableConfig.reloadData) that.tableConfig.reloadData();
+            if (refreshDirectory !== false && config.onRepoChange) config.onRepoChange();
         }
 
         function refreshState() {
@@ -407,6 +518,11 @@
         }
 
         function saveDirClose() {
+            var name = that.isEdit ? that.folderName : that.dirInfo.name;
+            if (that.isReadonly || isReadonlyTarget(config.dir, name)) {
+                warnReadonly();
+                return;
+            }
             if (that.isEdit) {
                 gfileService.addFolder(config, that.folderName, that.folderDesc).then(function (progress) {
                     that.progress = progress;
@@ -429,6 +545,13 @@
         }
 
         function saveSyncClose() {
+            if (!currentUser.hasPermission('sysadmin:*:*')) return;
+            var fileInfo = that.fileInfo;
+            var sourceName = _.last(_.trimEnd(fileInfo.path, '/').split('/'));
+            if (that.isReadonly || (fileInfo.syncMode === 'ExtractToDir' && isReadonlyTarget(fileInfo.dir, sourceName))) {
+                warnReadonly();
+                return;
+            }
             gfileService.syncFile(that.repoType, that.repo, that.fileInfo, function (progress) {
                 that.progress = progress;
             }).then(function (data) {

@@ -30,7 +30,7 @@
                     {{rev.date | date:'yyyy-MM-dd HH:mm'}}
                     <div class="text-muted">{{rev.author}}</div>
                 </div>
-                <div class="ng-hide" ng-show="rev.rollback">
+                <div class="ng-hide" ng-show="rev.rollback && !$ctrl.isReadonly">
                     <button class="btn btn-danger opx-btn-cancel" type="button"
                             style="padding: revert;float: right;margin-top: 5px;"
                             ng-click="$ctrl.rollback(rev)">{{'gfs.rev.go_back' | translate}}

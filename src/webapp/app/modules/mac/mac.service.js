@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2021-10-20.
- */
 
 (function () {
         'use strict';
@@ -8,7 +5,7 @@
 
         app.service('macService', macService);
 
-        macService.$inject = ['currentUser', '$uibModal', 'messageApi', 'i18nService'];
+        macService.$inject = ['currentUser', '$uibModal', 'messageApi'];
 
         /**
          * @ngdoc service
@@ -17,14 +14,13 @@
          * @param $uibModal
          * @param MessageApi
          */
-        function macService(currentUser, $uibModal, messageApi, i18nService) {
+        function macService(currentUser, $uibModal, messageApi) {
             var that = this;
 
             // Data operation
             this.fetchNewMessagesCount = messageApi.fetchNewMessagesCount;
             this.fetchMessages = messageApi.fetchMessages;
             this.handleMessage = messageApi.handleMessage;
-            this.convertToZhTWP = i18nService.translateTwp;
         }
     }
 )();

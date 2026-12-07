@@ -1,6 +1,3 @@
-/**
- * @author wuqiang@famessoft.com , created on 2021-03-17.
- */
 (function () {
     'use strict';
 
@@ -178,7 +175,6 @@
             /**
              * 将命令权限细化到个人，命令私有化。
              *
-             * @author Bob, 2023/03/27, update
              */
             // return commandService.findCommandByTenantId();
             return commandService.findByTenantIdAndCreatedBy();

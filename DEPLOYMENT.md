@@ -1,34 +1,63 @@
 # Oplus Web 部署文档
 
-本文档说明如何部署 oplus-web Docker 镜像。
+本文档说明如何构建并部署 oplus-web Docker 镜像。
 
-## 前置要求
+## 1. 构建镜像
 
-- Docker 已安装并运行
-- 端口 80 或其他指定端口可用
+项目在宿主机本地编译前端（node_modules 已随仓库提交，无需网络），再基于麒麟镜像 `cr.kylinos.cn/kylin/kylin-server-init:v11-2503` 打包运行镜像，仅将 `dist` 与 nginx 配置（位于 `container/`）打包进镜像提供静态文件服务。
 
-## 1. 配置文件说明
-
-### 内置配置
-- 镜像已内置生产环境配置，后端地址为 `127.0.0.1:8080`
-- 包含 gzip 压缩、安全头、静态资源缓存等优化
-
-### 自定义配置
-- 可通过 `-v` 参数挂载本地配置文件覆盖默认配置
-- 参考模板：`nginx-config/oplus-web.conf`
-- 根据实际环境修改后端服务器地址
-
-## 2. 快速部署命令
+> `make container` 会先执行 `make flow` 编译 flow 模块（webpack 5 独立构建，产物为 `app/modules/flow/dist/oplus-flow.js`），再执行主构建 `npm run build`。
 
 ```bash
-# 1. 加载镜像
-docker load -i oplus-web-1.0.0.tar
+# macOS 使用 container 命令，其他平台使用 docker，构建 oplus-web:<VERSION>
+make container VERSION=1.1
 
-# 2. 自定义配置启动
-docker run -d --name oplus-web -p 8080:80 \
-  -v $(pwd)/nginx-config/oplus-web.conf:/etc/nginx/conf.d/oplus-web.conf:ro \
-  --restart unless-stopped oplus-web:latest
+# 或直接使用 Docker
+docker build -f container/Dockerfile -t oplus-web:1.1 .
 
+# 或使用多架构构建脚本（构建并导出 amd64/arm64 镜像 tar 包到 build/）
+bash build-docker.sh
+```
+
+> 构建完成后自动清理中间产物 `tmp/`。如需同时生成给同事测试部署的 `test-package/`，设置环境变量：`BUILD_TEST_PACKAGE=1 make container` 或 `BUILD_TEST_PACKAGE=1 npm run build`。
+
+## 2. 启动容器
+
+### 2.1 通过 Makefile（推荐）
+
+```bash
+# 创建并启动容器（后端地址由 BACKEND_HOST + BACKEND_PORT 生成）
+make container-start
+
+# 开发模式：挂载宿主 dist 目录到容器，dist 变更后刷新浏览器即可生效
+make container-dev-start
+
+# 停止并删除容器
+make container-stop
+```
+
+环境变量（可通过 `make` 参数覆盖，如 `make container-start BACKEND_HOST=10.1.40.228 BACKEND_PORT=18080`）：
+
+- `BACKEND_HOST`：后端服务主机名/IP（默认 `oplus-backend`）
+- `BACKEND_PORT`：后端服务端口（默认 `80`）
+
+### 2.2 手动创建容器
+
+```bash
+container create --name oplus-web \
+  -e BACKEND_HOST=oplus-backend \
+  -e BACKEND_PORT=80 \
+  -d oplus-web:latest
+```
+
+> 兼容旧配置：若显式传入 `BACKEND_URL`，则直接使用该值。
+
+### 2.3 通过 docker-compose
+
+`container/docker-compose.yml` 中 `oplus-web` 服务已配置 `BACKEND_HOST` / `BACKEND_PORT`，可与 `oplus-backend`、`oplus-be-db` 一起编排：
+
+```bash
+cd container && docker compose up -d --no-deps oplus-web
 ```
 
 ## 3. 验证部署
@@ -37,10 +66,10 @@ docker run -d --name oplus-web -p 8080:80 \
 
 ```bash
 # 查看容器状态
-docker ps | grep oplus-web
+container ps | grep oplus-web
 
 # 查看容器日志
-docker logs oplus-web
+container logs oplus-web
 ```
 
 ## 4. 容器管理
@@ -49,40 +78,34 @@ docker logs oplus-web
 
 ```bash
 # 停止容器
-docker stop oplus-web
+container stop oplus-web
 
 # 启动容器
-docker start oplus-web
-
-# 重启容器
-docker restart oplus-web
+container start oplus-web
 
 # 删除容器
-docker stop oplus-web && docker rm oplus-web
+container stop oplus-web && container rm oplus-web
 ```
 
-### 4.2 查看日志
+### 4.2 清理构建产物与临时文件
 
 ```bash
-# 查看日志
-docker logs oplus-web
-
-# 实时查看日志
-docker logs -f oplus-web
+# 清理 dist / test-package / build / tmp / output
+make clean
 ```
 
 ## 5. 故障排查
 
 ```bash
 # 检查容器状态
-docker ps -a | grep oplus-web
-
-# 检查端口占用
-netstat -tlnp | grep :80
+container ps -a | grep oplus-web
 
 # 测试 nginx 配置
-docker exec oplus-web nginx -t
+container exec oplus-web nginx -t
+
+# 查看 nginx 生成的代理配置
+container exec oplus-web cat /etc/nginx/conf.d/oplus-web.conf
 
 # 查看错误日志
-docker exec oplus-web cat /var/log/nginx/error.log
+container exec oplus-web cat /var/log/nginx/error.log
 ```

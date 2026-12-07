@@ -4,7 +4,6 @@
  *
  * 跟据浏览器url识别当前所处功能模块，假如此模块存在帮助文档，则跳转模块帮助文档，否则打开当前租户的默认帮助文档
  *
- * @author Joker Liu (qdjoker@126.com), created on 8/6/2020
  */
 (function () {
     'use strict';

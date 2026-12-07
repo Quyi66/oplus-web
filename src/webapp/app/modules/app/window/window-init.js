@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/17, created
- */
 (function () {
         'use strict';
         // var useDeferIntercept = !!window.$oplus.appConfig.useWindowUI;

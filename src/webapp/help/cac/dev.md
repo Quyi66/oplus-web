@@ -112,7 +112,7 @@ check_uptime
   hosts: localhost #从本机
   gather_facts: true
   vars: #变量为调用api的账号密码，方式随便，只要ansible-playbook能读取到
-    test_ip: 'oplus.famessoft.com'
+    test_ip: 'oplus.chinaclear.com'
     test_port: '443'
     test_user: 'fENMGAjnhKuvnw=='
     test_pwd: '58DYDJNHSQUaGA=='

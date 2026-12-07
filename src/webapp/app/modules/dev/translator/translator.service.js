@@ -1,16 +1,13 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2022/1/4, created
- */
 (function () {
     'use strict';
-    angular.module('oplus.commons').service('translatorService', ['$q', '$http', 'restUtils', 'i18nService', translatorService]);
+    angular.module('oplus.commons').service('translatorService', ['$q', '$http', 'restUtils', translatorService]);
 
     /**
      * @ngdoc service
      * @name translatorService
      * @description
      */
-    function translatorService($q, $http, restUtils, i18nService) {
+    function translatorService($q, $http, restUtils) {
         this.listAllTrans = listAllTrans;
         this.saveAllTrans = saveAllTrans;
         this.translate = translate;
@@ -21,7 +18,7 @@
 
         /**
          *
-         * @param {[{key:string,trans:{'zh-cn':string,'zh-tw':string,'en':string}}]} trans All translation data
+         * @param {[{key:string,trans:{'zh-cn':string,'en':string}}]} trans All translation data
          * @return {Promise<{langs:[string], keyCount:number, fileCount:number}>}
          */
         function saveAllTrans(trans) {
@@ -30,7 +27,7 @@
 
         /**
          *
-         * @return {Promise<[{key:string,"zh-cn":string,"zh-tw":string,refs:[{}]}]>}
+         * @return {Promise<[{key:string,"zh-cn":string,refs:[{}]}]>}
          */
         function listAllTrans(forceReload) {
             var d = $q.defer();
@@ -73,16 +70,13 @@
 
         function translate(text, to) {
             var defer = $q.defer();
-            if (to === 'zh-tw') defer.resolve(i18nService.translateTwp(text, null, true));
-            else {
-                restUtils.callApi('', 'POST', 'http://localhost:3001/api/i18n/translate', null, { text: text, to: to })
-                    .then(function (res) {
-                        defer.resolve(res);
+            restUtils.callApi('', 'POST', 'http://localhost:3001/api/i18n/translate', null, { text: text, to: to })
+                .then(function (res) {
+                    defer.resolve(res);
                 })
                 .catch(function (e) {
                     defer.reject(e);
                 });
-            } 
             return defer.promise;
         }
 

@@ -3,7 +3,6 @@
  */ 
 
 // /**
-//  * @author Leo Liao (leoliaolei@gmail.com), created on 6/16/2017.
 //  */
 // (function () {
 //     'use strict';

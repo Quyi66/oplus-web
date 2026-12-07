@@ -85,28 +85,6 @@
             }
         },
         {
-            profileId: 'vivo',
-            name: "OPLUS",
-            ui: {
-                help: 'help/',
-                home: "app/modules/layout/home/home.html",
-                homeType: 'default',
-                logo: "content/images/vivo/logo-vivo-header.ico",
-                headerLogo: "content/images/vivo/logo-vivo.png"
-            },
-        },
-        {
-            profileId: 'migu',
-            name: "OPLUS",
-            ui: {
-                help: 'help/',
-                home: "app/modules/layout/home/home.html",
-                homeType: 'default',
-                logo: "content/images/migu/logo-migu-header.ico",
-                headerLogo: "content/images/migu/logo-migu.png"
-            },
-        },
-        {
             profileId: 'csdc',
             name: "Oplus",
             ui: {
@@ -116,17 +94,6 @@
                 logo: "content/images/csdc/logo-csdc-header.ico",
                 headerLogo: "content/images/csdc/logo-csdc.png"
             },
-        },
-        {
-            profileId: 'crc',
-            name: "OPLUS",
-            ui: {
-                help: 'help/',
-                home: "app/modules/layout/home/home.html",
-                homeType: 'default',
-                logo: "content/images/crc/logo-crc-header.png",
-                headerLogo: "content/images/crc/logo-crc.png"
-            }
         },
         {
             profileId: 'bcs',
@@ -152,19 +119,6 @@
                 wallpaperEnabled: false
             }
         },
-        {
-            profileId: 'famessoft',
-            name: "OPLUS",
-            ui: {
-                help: 'help/',
-                home: "app/modules/layout/home/home.html",
-                homeType: 'default',
-                logo: "content/images/famessoft/logo-famessoft.png",
-                headerLogo: "content/images/famessoft/logo-famessoft.png",
-                enableHelpDoc: true,
-                wallpaperEnabled: false
-            }
-        }
     ];
 })
 ();

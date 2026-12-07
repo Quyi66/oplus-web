@@ -33,7 +33,7 @@
             </a>
         </div>
     </li>
-    <li class="nav-item dropdown" ng-if="$ctrl.currentUser.isAuthenticated && !$root.$global.isAdminUI" uaa-has-role="ROLE_ADMIN">
+    <li class="nav-item dropdown" ng-if="$ctrl.currentUser.isAuthenticated && !$root.$global.isAdminUI">
         <a class="nav-link" ng-click="$ctrl.openSsc('ssc')"><i class="fa fa-cog"></i> </a>
     </li>
     <div class="nav-item dropdown" ng-if="$root.$global.isAdminUI">

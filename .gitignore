@@ -3,12 +3,9 @@ test-package
 /dist/
 /dist/*
 /packages/
-dist/
 *.tar
 *.gz
-dist/*
 src/webapp/node_modules
-/node_modules
 /backups
 /.idea
 /oplus.iml

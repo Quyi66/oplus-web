@@ -353,7 +353,6 @@ module.exports = (env = {}, argv = {}) => {
                 'Sortable': 'sortablejs',
                 'diff2html': 'diff2html',
                 'beautify': ['js-beautify', 'html'],
-                'OpenCC': 'opencc-js',
 
                 // ========== DataTables ==========
                 'DataTable': ['datatables.net', '$'],

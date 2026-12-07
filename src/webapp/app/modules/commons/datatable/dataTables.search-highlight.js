@@ -7,7 +7,6 @@
  * @description Search term highlighter for DataTables
  * @version     1.0.1
  * @file        dataTables.searchHighlight.js
- * @author      SpryMedia Ltd (www.sprymedia.co.uk)
  * @contact     www.sprymedia.co.uk/contact
  * @copyright   Copyright 2014 SpryMedia Ltd.
  *

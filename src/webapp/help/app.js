@@ -65,20 +65,5 @@
         return (new URLSearchParams(window.location.search)).get('category');
     }
 
-    if (localStorage['oplus.locale'] && localStorage['oplus.locale'] === 'zh-tw')
-    {
-        var converterZhCnToZhTwP = OpenCC.Converter({ from: 'cn', to: 'twp' });
-
-        window.onload = function (e) {
-            document.body.innerHTML = converterZhCnToZhTwP(document.body.innerHTML)
-        }
-
-        window.onhashchange = function (e) {
-            if (e.newURL.split('?')[0] !== e.oldURL.split('?')[0]) {
-                location.reload()
-            }
-        }
-    }
-
 
 })(typeof window !== 'undefined' ? window : this);

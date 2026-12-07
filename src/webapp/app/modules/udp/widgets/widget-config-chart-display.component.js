@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 8/23/2017
- */
 (function () {
     'use strict';
     // TODO: rename to udpWidgetConfigAxisChartDisplay

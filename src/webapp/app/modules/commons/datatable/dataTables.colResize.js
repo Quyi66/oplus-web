@@ -7,7 +7,6 @@
  * @description Provide the ability to resize the columns in a DataTable
  * @version 2.5.4
  * @file dataTables.colResize.js
- * @author Steven Masala <me@smasala.com>
  * @copyright Copyright 2017 Steven Masala
  *
  * This source file is free software, available under the following license:

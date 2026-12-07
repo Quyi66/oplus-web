@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), 2021/08/28, extracted from `uinput-setting-basic.component.js`
- */
 (function () {
     /**
      * @ngdoc component

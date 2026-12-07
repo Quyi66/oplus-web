@@ -1,6 +1,3 @@
-/**
- * @author luohuanjiang@famessoft.com, created on 2024/06/26
- */
 (function () {
     'use strict';
 

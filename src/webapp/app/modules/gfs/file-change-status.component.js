@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-07-26
- */
 (function () {
     'use strict';
 
@@ -47,6 +44,7 @@
         this.shellCheck = shellCheck;
         this.submit = submit;
         this.cancel = cancel;
+        this.isReadonly = isReadonly;
         this.shellCheckResult = '';
 
         that.files = Array.isArray(that.file) ? that.file : [that.file];
@@ -119,7 +117,17 @@
         }
 
 
+        function isReadonly() {
+            var repoType = that.repoType || 'git';
+            return repoType.toLowerCase() !== 'staticfs' && that.files.concat(that.file).some(function (file) {
+                return file && gfileService.isReadonlyPath(file.path);
+            });
+        }
+
         function submit() {
+            if (isReadonly()) {
+                return;
+            }
             that.isSaving = true;
             if (that.model.status === 'REVERT') {
                 var filePaths = that.files.map(function (file) {

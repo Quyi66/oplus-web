@@ -1,6 +1,3 @@
-/**
- * @author Chen rongji, created on 2020-03-25
- */
 (function () {
     'use strict';
 

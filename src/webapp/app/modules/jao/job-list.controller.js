@@ -3,8 +3,6 @@
 
 // /**
 //  *
-//  * @author chenrongji, created on 2020-2-20
-//  * @author leoliaolei, 2021/05/06, extracted from job.controller.js
 //  */
 // (function () {
 //     'use strict';

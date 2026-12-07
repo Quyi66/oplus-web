@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2022/01/04
- */
 
 (function () {
         'use strict';
@@ -28,7 +24,6 @@
 
             this.langs = [
                 {code: 'zh-cn', title: '中文简体', primary: true},
-                {code: 'zh-tw', title: '中文正體'},
                 {code: 'en', title: 'English'},
                 // {code: 'fr', title: 'French'},
             ];

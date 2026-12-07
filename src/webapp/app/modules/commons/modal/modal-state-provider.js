@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/15, created
- */
 (function () {
     'use strict';
     angular.module('oplus.commons').provider('modalState', ['$stateProvider', modalStateProvider]);

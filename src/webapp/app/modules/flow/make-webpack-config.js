@@ -19,7 +19,12 @@ module.exports = function makeWebpackConfig(options) {
     },
     {
       test: /\.html$/,
-      use: ['html-loader']
+      use: [{
+        loader: 'html-loader',
+        options: {
+          esModule: false,
+        },
+      }],
     },
 
     // font awesome
@@ -89,8 +94,11 @@ module.exports = function makeWebpackConfig(options) {
           loader: 'sass-loader',
           options: {
             sourceMap: true,
-            outputStyle: 'expanded',
-            sourceMapContents: true,
+            implementation: require('sass'),
+            sassOptions: {
+              outputStyle: 'expanded',
+              silenceDeprecations: ['legacy-js-api'],
+            },
           },
         },
       ],
@@ -117,9 +125,12 @@ module.exports = function makeWebpackConfig(options) {
           loader: 'sass-loader',
           options: {
             sourceMap: true,
-            indentedSyntax: true,
-            outputStyle: 'expanded',
-            sourceMapContents: true,
+            implementation: require('sass'),
+            sassOptions: {
+              indentedSyntax: true,
+              outputStyle: 'expanded',
+              silenceDeprecations: ['legacy-js-api'],
+            },
           },
         },
       ],
@@ -131,7 +142,7 @@ module.exports = function makeWebpackConfig(options) {
     filename: `oplus-flow.js`,
     chunkFilename: 'oplus-flow.bundle.js',
     // sourceMapFilename: 'debugging/[file].map',
-    pathinfo: options.debug,
+    pathinfo: options.debug ? 'verbose' : false,
   };
 
   const excludeFromStats = [
@@ -235,6 +246,18 @@ module.exports = function makeWebpackConfig(options) {
     },
     devtool: options.devtool,
     externals,
+    optimization: {
+      minimize: options.mode === 'production',
+      minimizer: [
+        new (require('terser-webpack-plugin'))({
+          extractComments: false,
+        }),
+      ],
+    },
+    // 单文件 bundle 包含 bpmn-js 等第三方库，体积远超默认 244KiB 建议值，关闭性能提示
+    performance: {
+      hints: false,
+    },
     resolve: {
       modules: [
         'node_modules',
@@ -244,11 +267,9 @@ module.exports = function makeWebpackConfig(options) {
       alias,
     },
     plugins,
-    devServer: {
-      stats: {
-        cached: false,
-        exclude: excludeFromStats,
-      },
+    stats: {
+      cached: false,
+      exclude: excludeFromStats,
     },
   };
 };

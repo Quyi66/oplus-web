@@ -20,7 +20,6 @@
          */
         .constant('LANGUAGES', [
             {code: 'zh-cn', title: '中文简体'},
-            {code: 'zh-tw', title: '中文正體'},
             {code: 'en', title: 'English'}
             // jhipster-needle-i18n-language-constant - JHipster will add/remove languages in this array
         ]);

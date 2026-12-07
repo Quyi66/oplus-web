@@ -1,6 +1,5 @@
 /**
  * Widget for table with data source
- * @author Leo Liao (leoliaolei@gmail.com), created on 6/18/2017
  */
 (function () {
     'use strict';
@@ -417,14 +416,22 @@
             // If this is a datatable
             var dt = getDataTable(elem);
             var $dtWrapper = $('.dataTables_wrapper', elem);
-            if ($dtWrapper.length > 0) {
+            if ($dtWrapper.length > 0 && dt && dt.ajax) {
                 // Do not reset paging
                 dt.ajax.reload(null, false);
             }
         }
 
         function getDataTable(elem) {
-            return elem.data('theTable');
+            if (!elem) return null;
+            var dt = elem.data('theTable');
+            if (!dt) {
+                var $table = elem.find('table.dataTable, table.js_udp_table');
+                if ($table.length > 0 && $.fn.DataTable && $.fn.DataTable.isDataTable($table[0])) {
+                    dt = $($table[0]).DataTable();
+                }
+            }
+            return dt;
         }
 
         /**
@@ -1879,25 +1886,26 @@
                 //20210812: Do not use init data because it only has 10 records
                 //20220527: Dataset used Rest Api will send 2 same request without paged (like acm-linux),
                 //          SOLUTION: if the dynamic data length gt 10 (init dynamic data size), return the data
-                if (dynamicInitData && dynamicInitData.data.length > 10) {
-                    callback(dynamicInitData);
-                    // Init data used only once, it shall be cleared
+                if (dynamicInitData) {
+                    var initData = dynamicInitData;
                     dynamicInitData = undefined;
-                } else {
-                    queryData(dataToServer, allFields).then(function (data) {
-                        processData(data);
-                    }).catch(function (err) {
-                        // 当数据加载失败时，需要调用 callback 传入空数据来关闭 processing 指示器
-                        callback({
-                            draw: dataToServer.draw,
-                            data: [],
-                            recordsTotal: 0,
-                            recordsFiltered: 0
-                        });
-                        console.error('DataTable ajax error:', err);
-                    });
-
+                    if (initData.data && initData.data.length > 10) {
+                        callback(initData);
+                        return;
+                    }
                 }
+                queryData(dataToServer, allFields).then(function (data) {
+                    processData(data);
+                }).catch(function (err) {
+                    // 当数据加载失败时，需要调用 callback 传入空数据来关闭 processing 指示器
+                    callback({
+                        draw: dataToServer.draw,
+                        data: [],
+                        recordsTotal: 0,
+                        recordsFiltered: 0
+                    });
+                    console.error('DataTable ajax error:', err);
+                });
 
                 function processData(data) {
                     if (previousScope) {

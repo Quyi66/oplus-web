@@ -2,7 +2,6 @@
  * Widget for bar chart
  * <uwidget uw-type="barchart" uw-props='{"ds":"sampleDS","fields":[{"name":"a",label:"A",hidden:""},{"name":"b",label:"B"}]}''/>
  *
- * @author Leo Liao (leoliaolei@gmail.com), created on 6/23/2017
  */
 (function () {
     'use strict';

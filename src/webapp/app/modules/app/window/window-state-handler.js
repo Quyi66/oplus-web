@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/20, extracted from windowStateHandler
- */
 (function () {
         'use strict';
         angular.module('oplus.udp').service('windowStateHandler', ['$q', '$rootScope', '$state', '$timeout', '$location', 'appletRunman', 'runningState', 'appletService', 'appletRegistry', 'messageService', 'appletHelper', windowStateHandler]);

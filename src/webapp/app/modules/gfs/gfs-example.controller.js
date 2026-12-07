@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-04
- */
 (function () {
     'use strict';
     angular.module('oplus.gfs').controller('GfsExampleCtrl', GfsExampleCtrl);

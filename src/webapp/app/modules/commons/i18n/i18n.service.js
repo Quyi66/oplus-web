@@ -29,67 +29,6 @@
         this.getUserLastUsedLanguage = getUserLastUsedLanguage
         this.translateWithPrefixAndKey = translateWithPrefixAndKey;
         this.addLocaleForPivot = addLocaleForPivot;
-        this.translateTwp = translateTwp;
-
-
-        // TODO temporary solution
-        var converterZhCnToZhTwP;
-        if (typeof OpenCC !== 'undefined' && OpenCC && OpenCC.Converter) {
-            converterZhCnToZhTwP = OpenCC.Converter({ from: 'cn', to: 'twp' });
-        } else {
-            console.warn('OpenCC is not loaded yet, will retry later');
-            // 延迟初始化
-            setTimeout(function() {
-                if (typeof OpenCC !== 'undefined' && OpenCC && OpenCC.Converter) {
-                    converterZhCnToZhTwP = OpenCC.Converter({ from: 'cn', to: 'twp' });
-                }
-            }, 100);
-        }
-
-        /**
-         * Use Opencc-Js to translate zh-CN to zh-TW(Phrases)
-         * @param {*} obj Data Object to translate
-         * @param {*} dataKeys Json Data Keys that need to be translated
-         * @returns
-         */
-        function translateTwp(obj, dataKeys, force) {
-            if (!obj) return obj;
-            var currentLang = $translate.use();
-            if (currentLang === 'zh-tw' || force === true) {
-                var beginTranslateTs, res;
-                beginTranslateTs = Date.now();
-                if (dataKeys && angular.isArray(dataKeys) && dataKeys.length > 0) {
-                    if (angular.isArray(obj))
-                        obj.forEach(function (item) {
-                            dataKeyHandler(item, dataKeys);
-                        })
-                    else if (angular.isObject(obj))
-                        dataKeyHandler(obj, dataKeys);
-
-                    res = obj;
-                }
-                else if (converterZhCnToZhTwP) {
-                    res = JSON.parse(converterZhCnToZhTwP(JSON.stringify(obj)));
-                } else {
-                    console.warn('OpenCC converter not available, returning original object');
-                    res = obj;
-                }
-
-                // console.log('%c[OpenccJs]%c Translate used:', 'color:teal', '', Date.now() - beginTranslateTs + 'ms');
-                return res;
-            }
-            else return obj;
-
-            function dataKeyHandler(objItem, dataKeys) {
-                if (!converterZhCnToZhTwP) {
-                    console.warn('OpenCC converter not available for dataKeyHandler');
-                    return;
-                }
-                dataKeys.forEach(function (key) {
-                    if (objItem[key]) objItem[key] = converterZhCnToZhTwP(objItem[key])
-                })
-            }
-        }
 
         /**
          * Init application language from default or specified language

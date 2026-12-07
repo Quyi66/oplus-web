@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/23, moved from oplus-portal-web and massive code refactor
- */
 (function () {
     angular.module('oplus.main').service('tenantConfigInit', ['$log', '$q', '$http', '$state', '$sessionStorage', 'currentUser', 'Auth', 'messageService', tenantConfigInit]);
 

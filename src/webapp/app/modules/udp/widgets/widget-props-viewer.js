@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 12/17/2017
- */
 (function () {
     'use strict';
     angular.module('oplus.udp').component('udpWidgetPropsViewer', {

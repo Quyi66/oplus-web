@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 7/30/2017
- */
 (function () {
     'use strict';
     angular.module('oplus.dts').controller('DatasourceEditCtrl', DatasourceEditCtrl);

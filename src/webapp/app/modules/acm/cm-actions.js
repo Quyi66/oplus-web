@@ -1,6 +1,5 @@
 /**
  * 主机选择器
- * @author Breckin,created on 04/07/2020
  */
 (function () {
     'use strict';

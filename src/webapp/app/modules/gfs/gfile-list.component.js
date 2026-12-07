@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-03
- */
 (function () {
     'use strict';
 
@@ -137,6 +134,7 @@
         that.showApprovalHistory = showApprovalHistory;
         that.cut = cut;
         that.paste = paste;
+        that.hasReadonlySelection = hasReadonlySelection;
         that.refreshFileStatusMark = 0;
         that.isGFSModuleAdmin = currentUser.hasPermission('gfs:*');
         that.$onInit = init;
@@ -287,6 +285,20 @@
             return _.values(that.selectionMap);
         }
 
+        function isReadonlyPath(path) {
+            return that.repoType.toLowerCase() !== 'staticfs' && gfileService.isReadonlyPath(path);
+        }
+
+        function containsReadonlyFile(files) {
+            return _.some(files, function (file) {
+                return isReadonlyPath(file.path);
+            });
+        }
+
+        function hasReadonlySelection() {
+            return containsReadonlyFile(that.selectionMap);
+        }
+
         function refreshList() {
             listFiles(that.repo, that.dir);
         }
@@ -297,6 +309,9 @@
          */
         function showFileStatus(file) {
             var isPatch = typeof file === 'string';
+            if (isPatch ? hasReadonlySelection() : isReadonlyPath(file.path)) {
+                return;
+            }
             if (!isPatch && !file.isOwner && !that.isGFSModuleAdmin) {
                 return;
             }
@@ -327,6 +342,9 @@
         }
 
         function cut() {
+            if (hasReadonlySelection()) {
+                return;
+            }
             that.clipboard.data = that.selectionMap;
             that.clipboard.canPaste = false;
 
@@ -345,10 +363,21 @@
          * @returns {boolean}
          */
         function canPaste() {
+            if (that.isReadonlyDir) {
+                return false;
+            }
             var cutPaths = _.keys(that.clipboard.data);
             if (cutPaths.length) {
                 var cutDir = that.clipboard.data[cutPaths[0]].dir || '';
                 var pasteDir = that.dir;
+                var touchesReadonlyPath = cutPaths.some(function (path) {
+                    var name = path.substring(path.lastIndexOf('/') + 1);
+                    var targetPath = pasteDir ? pasteDir + '/' + name : name;
+                    return isReadonlyPath(path) || isReadonlyPath(targetPath);
+                });
+                if (touchesReadonlyPath) {
+                    return false;
+                }
 
                 console.log('paste dir', pasteDir);
                 console.log('cut dir', cutDir);
@@ -454,7 +483,7 @@
         }
 
         function singleDownloadFile(file) {
-            var repoType = file.repoType || "staticfs";
+            var repoType = file.repoType || (isReadonlyPath(file.path) ? that.repoType : 'staticfs');
             gfsActionHelper.downloadFile({
                 repo: file.repo, repoType: repoType, path: file.path, saveFilename: file.name
             });
@@ -465,6 +494,9 @@
         }
 
         function addFile() {
+            if (that.isReadonlyDir) {
+                return;
+            }
             var config = {
                 repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList
             };
@@ -472,6 +504,9 @@
         }
 
         function addFolder() {
+            if (that.isReadonlyDir) {
+                return;
+            }
             var config = {repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList};
             gfsActionHelper.openFolderEditor(config, true, false);
         }
@@ -497,6 +532,9 @@
         }
 
         function addOnlineFile() {
+            if (that.isReadonlyDir) {
+                return;
+            }
             var config = {repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList};
             gfsActionHelper.openFileOnlineEditor(config, true, false);
         }
@@ -507,24 +545,36 @@
         }
 
         function syncFile() {
+            if (that.isReadonlyDir || !currentUser.hasPermission('sysadmin:*:*')) {
+                return;
+            }
             var config = {repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList};
             gfsActionHelper.openSyncFileEditor(config, true, false);
         }
 
         function repoSettings() {
+            if (!currentUser.hasPermission('sysadmin:*:*')) {
+                return;
+            }
             var config = {repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList};
             gfsActionHelper.openRepoSettings(config);
         }
 
         function repoList() {
+            if (!currentUser.hasPermission('gfs:view')) {
+                return;
+            }
             var config = {repoType: this.repoType, repo: this.repo, dir: this.dir, callback: refreshList};
             gfsActionHelper.openRepoList(config);
         }
 
         function gitPull() {
+            if (!currentUser.hasPermission('gfs:view')) {
+                return;
+            }
             gfileService.gitPull(that.repoType, that.repo).then(function (data) {
                 if (data.result === "success") {
-                    messageService.toast('success', $translate.instant("gfs.basic.pull_success"));
+                    messageService.toast('success', $translate.instant('gfs.git.pull_requested'));
                     $timeout(function () {
                         refreshList();
                     }, 2000)
@@ -532,11 +582,14 @@
                     messageService.toast('error', $translate.instant("gfs.basic.pull_failed"));
                 }
             }).catch(function (err) {
-                messageService.toast('error', $translate.instant("gfs.basic.pull_failed") + err);
+                messageService.toast('error', $translate.instant('gfs.basic.pull_failed'), err.message || err);
             });
         }
 
         function gitPush() {
+            if (!currentUser.hasPermission('sysadmin:*:*')) {
+                return;
+            }
             gfileService.gitPush(that.repoType, that.repo).then(function (data) {
                 if (data.result === "success") {
                     messageService.toast('success', $translate.instant("gfs.basic.push_success"));
@@ -552,6 +605,9 @@
         }
 
         function editFile(file) {
+            if (isReadonlyPath(file.path)) {
+                return;
+            }
             var config = {
                 repoType: file.repoType || 'staticfs',
                 repo: file.repo,
@@ -564,6 +620,9 @@
         }
 
         function editDir(file) {
+            if (isReadonlyPath(file.path)) {
+                return;
+            }
             var config = {
                 name: file.name,
                 desc: file.description, // Only allow script library to edit folder info(Default param is git)
@@ -582,7 +641,10 @@
          * @param files
          */
         function deleteFiles(files) {
-            files = files ? files : _.values(that.selectionMap);
+            files = files || getSelectedFiles();
+            if (containsReadonlyFile(files)) {
+                return;
+            }
 
             var filePaths = files.map(function (file) {
                 return file.path;
@@ -653,6 +715,7 @@
         function listFiles(repo, dir) {
             that.repo = repo;
             that.dir = dir;
+            that.isReadonlyDir = isReadonlyPath(dir);
             that.emptyFolder = false;
             // that.currentDir = dir;
             if (basePath.isInclude(dir)) {
@@ -682,6 +745,7 @@
                     }
                     that.fileList.forEach(function (f, index) {
                         f._key = f.path;
+                        f._isReadonly = isReadonlyPath(f.path);
                         if (filterRegex) {
                             //TODO: need support more complex filters
                             if (!filterRegex.test(f.name)) {
@@ -727,8 +791,8 @@
                         }
 
                         f.isOwner = currentUser.loginId === f.createdBy;
-                        f.canUpdate = f.isOwner || currentUser.hasPermission('gfs:edit');
-                        f.canDelete = f.isOwner || currentUser.hasPermission('gfs:edit');
+                        f.canUpdate = !f._isReadonly && (f.isOwner || currentUser.hasPermission('gfs:edit'));
+                        f.canDelete = f.canUpdate;
 
                     });
                     that.fileList.forEach(function (f, index) {

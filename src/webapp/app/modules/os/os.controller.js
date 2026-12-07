@@ -1,5 +1,4 @@
 /**
- * @author  yangbin@famaessoft.com
  * created by  2022/08/17
  */
 (function () {

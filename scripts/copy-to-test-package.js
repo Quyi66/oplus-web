@@ -51,8 +51,8 @@ class TestPackageCopier {
      */
     copyBuildFiles() {
         if (!fs.existsSync(this.buildPath)) {
-            console.log('❌ build目录不存在');
-            return false;
+            console.log('⚠️ build目录不存在，跳过复制build目录');
+            return true;
         }
 
         console.log('📦 复制build目录文件...');
@@ -189,6 +189,11 @@ set $backend_server "10.1.40.112:8080";  # 改为你的后端服务器IP:端口
      * 运行拷贝过程
      */
     async copy() {
+        if (process.env.BUILD_TEST_PACKAGE !== '1') {
+            console.log('\n⏭️  跳过 test-package 生成（如需生成请设置 BUILD_TEST_PACKAGE=1）');
+            return;
+        }
+
         console.log('\n📦 开始创建test-package...');
 
         try {

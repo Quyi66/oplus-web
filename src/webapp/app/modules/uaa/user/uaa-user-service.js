@@ -1,6 +1,3 @@
-/**
- *
- */
 (function () {
     'use strict';
     angular.module('oplus.uaa').service('uaaUserService', uaaUserService);

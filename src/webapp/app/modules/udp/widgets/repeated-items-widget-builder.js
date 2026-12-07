@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 5/29/2018, extracted from KpiWidget
- */
 (function () {
     'use strict';
 

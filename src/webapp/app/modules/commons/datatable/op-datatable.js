@@ -1,7 +1,3 @@
-/**
- * @author Jocker Liu, 2020/10/28, created
- * @author Leo Liao(leoliaolei@gmail.com), 2021/05/07, massive code refactor and enhancement
- */
 (function () {
     'use strict';
 

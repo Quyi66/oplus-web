@@ -1,12 +1,9 @@
-/**
- * @author chy, created on 2022-06-28.
- */
 
 import constants from '../components/custom-modeler/custom/custom-element.constants'
 
 export default {
   "name": "OPlus-flow",
-  "uri": "http://famessoft.com/schema/1.0/bpmn",
+  "uri": "http://chinaclear.com/schema/1.0/bpmn",
   "prefix": 'oplus',
   "xml": {
     "tagAlias": "lowerCase"

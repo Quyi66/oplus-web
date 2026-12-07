@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2021-10-20.
- */
 
 (function () {
   'use strict';
@@ -147,13 +144,11 @@
   }
 
   // 收件箱面板 Controller
-  macMessagePanelController.$inject = ['$scope', '$state', 'messageService', 'macService', '$translate'];
+  macMessagePanelController.$inject = ['$scope', '$state', 'messageService', 'macService'];
 
-  function macMessagePanelController($scope, $state, messageService, macService, $translate) {
+  function macMessagePanelController($scope, $state, messageService, macService) {
     var that = this;
     var defaultPollTime = 30;
-
-    that.convertToZhTWP = macService.convertToZhTWP;
 
     that.pageNum = 1;
     that.pageSize = 5;
@@ -230,13 +225,6 @@
       that.pageNum = Math.floor(that.messages.length / pageSize) + 1;
 
       that.fetchMessages(that.pageNum, pageSize, false);
-    }
-
-    that.getMessageText = function(term){
-      var currentLang = $translate.use();
-      if (currentLang === 'zh-tw')
-        return that.convertToZhTWP(term);
-      else return term;
     }
   }
 })();

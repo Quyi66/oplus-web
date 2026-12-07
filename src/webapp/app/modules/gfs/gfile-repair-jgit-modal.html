@@ -11,7 +11,7 @@
     </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-danger" type="button" ng-click="$ctrl.resetJGit()">
+    <button class="btn btn-danger" type="button" uaa-has-permission="sysadmin:*:*" ng-click="$ctrl.resetJGit()">
         <i class="fa fa-undo-alt">&nbsp;{{'gfs.modal.jgit_reset' | translate}}</i>
     </button>
     <button class="btn btn-warning" type="button" ng-click="$ctrl.fixJGit()">

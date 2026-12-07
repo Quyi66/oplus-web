@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2022-06-30.
- */
 
 /* eslint-disable one-var */
 import Modeler from '../bpmn-js/lib/Modeler'

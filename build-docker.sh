@@ -8,6 +8,7 @@ set -e
 # 配置变量
 IMAGE_NAME="oplus-web"
 BUILD_CONTEXT="."
+DOCKERFILE="container/Dockerfile"
 VERSION="1.1.16"   # 配置的版本号
 # TAG 直接使用配置的 VERSION，而不是 latest
 TAG="$VERSION"
@@ -68,12 +69,14 @@ echo "镜像名称: ${IMAGE_NAME}:${TAG}"
 echo "版本号: ${VERSION}"
 echo "支持架构: linux/amd64, linux/arm64"
 echo "构建上下文: ${BUILD_CONTEXT}"
+echo "Dockerfile: ${DOCKERFILE}"
 echo ""
 
 # 构建多架构镜像并导出
 echo -e "${YELLOW}构建AMD64架构镜像...${NC}"
 docker buildx build \
     --platform linux/amd64 \
+    --file "${DOCKERFILE}" \
     --tag "${IMAGE_NAME}:${TAG}" \
     --tag "${IMAGE_NAME}:${VERSION}" \
     --load \
@@ -84,6 +87,7 @@ AMD64_SUCCESS=$?
 echo -e "${YELLOW}构建ARM64架构镜像...${NC}"
 docker buildx build \
     --platform linux/arm64 \
+    --file "${DOCKERFILE}" \
     --tag "${IMAGE_NAME}:${TAG}-arm64" \
     --tag "${IMAGE_NAME}:${VERSION}-arm64" \
     --load \
@@ -139,5 +143,5 @@ echo "  ${IMAGE_NAME}:${VERSION} (版本标签 - AMD64)"
 [ $ARM64_SUCCESS -eq 0 ] && echo "  ${IMAGE_NAME}:${TAG}-arm64"
 [ $ARM64_SUCCESS -eq 0 ] && echo "  ${IMAGE_NAME}:${VERSION}-arm64"
 echo ""
-echo "运行容器 (通过环境变量覆盖后端地址):"
-echo "  docker run -d -p 80:80 -e BACKEND_URL=http://backend.example.com:8080 --name oplus-web ${IMAGE_NAME}:${TAG}"
+echo "运行容器 (通过环境变量指定后端地址):"
+echo "  docker run -d -p 80:80 -e BACKEND_HOST=backend.example.com -e BACKEND_PORT=8080 --name oplus-web ${IMAGE_NAME}:${TAG}"

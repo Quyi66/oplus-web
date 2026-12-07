@@ -1,7 +1,3 @@
-/**
- * @author Joker Liu (qdjoker@126.com), created on 2/12/2020.
- * @author Leo Liao(leoliaolei@gmail.com), 2021/12/12, change to component
- */
 (function () {
     'use strict';
 

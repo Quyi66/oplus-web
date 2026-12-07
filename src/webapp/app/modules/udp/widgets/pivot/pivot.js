@@ -3,7 +3,6 @@
  *
  * Modifications are marked with LEOMOD
  *
- * @author leoliaolei@gmail.com, 2021/12/04, modified for better localization
  */
 
 (function () {

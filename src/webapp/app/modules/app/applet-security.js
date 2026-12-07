@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2022/2/18, created
- */
 (function () {
     'use strict';
     angular.module('oplus.commons').service('appletSecurity', ['currentUser', appletSecurity]);

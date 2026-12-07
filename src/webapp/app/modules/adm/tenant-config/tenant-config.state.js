@@ -1,6 +1,3 @@
-/**
- * @author yangbin
- */
 (function () {
     'use strict';
     angular.module('oplus.adm').config(['$stateProvider', function ($stateProvider) {

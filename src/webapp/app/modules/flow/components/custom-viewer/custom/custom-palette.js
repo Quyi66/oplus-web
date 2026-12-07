@@ -1,6 +1,3 @@
-/**
- * @author chy, created on 2022-06-30.
- */
 
 /* eslint-disable lines-around-comment */
 /* eslint-disable one-var */
@@ -217,13 +214,13 @@ PaletteProvider.prototype.getPaletteEntries = function (element) {
     // 'opflow-dynamic-task': createAction(
     //   'bpmn:ServiceTask', 'opflow', 'bpmn-icon-service-task', translate('Create Dynamic Task'), {
     //     "id": nextId("DynamicTask_"),
-    //     "camunda:class": "com.famessoft.oplus.flow.task.delegate.DynamicTaskDelegate"
+    //     "camunda:class": "cn.chinaclear.sz.oplus.flow.task.delegate.DynamicTaskDelegate"
     //   }
     // ),
     'opflow-job-task': createAction(
       'bpmn:ServiceTask', 'opflow', 'bpmn-icon-service-task', translate('Create Job Task'), {
         "typePrefix": "JobTask",
-        // "camunda:class": "com.famessoft.oplus.flow.task.delegate.JobTaskDelegate",
+        // "camunda:class": "cn.chinaclear.sz.oplus.flow.task.delegate.JobTaskDelegate",
         // "camunda:asyncAfter": "true",
         "camunda:type": "external",
         "camunda:topic": "JobTaskTopic",
@@ -232,7 +229,7 @@ PaletteProvider.prototype.getPaletteEntries = function (element) {
     'opflow-manual-task': createAction(
       'bpmn:ServiceTask', 'opflow', 'bpmn-icon-service-task', translate('Create Manual Task'), {
         "typePrefix": "ManualTask",
-        // "camunda:class": "com.famessoft.oplus.flow.task.delegate.JobTaskDelegate",
+        // "camunda:class": "cn.chinaclear.sz.oplus.flow.task.delegate.JobTaskDelegate",
         // "camunda:asyncAfter": "true",
         "camunda:type": "external",
         "camunda:topic": "ManualTaskTopic",
@@ -241,7 +238,7 @@ PaletteProvider.prototype.getPaletteEntries = function (element) {
     'opflow-reboot-task': createAction(
       'bpmn:ServiceTask', 'opflow', 'bpmn-icon-service-task', translate('Create Reboot Task'), {
         "typePrefix": "RebootTask",
-        // "camunda:class": "com.famessoft.oplus.flow.task.delegate.JobTaskDelegate",
+        // "camunda:class": "cn.chinaclear.sz.oplus.flow.task.delegate.JobTaskDelegate",
         // "camunda:asyncAfter": "true",
         "camunda:type": "external",
         "camunda:topic": "RebootTaskTopic",
@@ -250,7 +247,7 @@ PaletteProvider.prototype.getPaletteEntries = function (element) {
     // 'opflow-shell-task': createAction(
     //   'bpmn:ServiceTask', 'opflow', 'bpmn-icon-service-task', translate('Create Shell Task'), {
     //     "id": nextId("ShellTask_"),
-    //     "camunda:class": "com.famessoft.oplus.flow.task.delegate.ShellTaskDelegate"
+    //     "camunda:class": "cn.chinaclear.sz.oplus.flow.task.delegate.ShellTaskDelegate"
     //   }
     // ),
   })

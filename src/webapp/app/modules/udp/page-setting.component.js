@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), 2020/04/30, extracted from page-designer.controller
- */
 (function () {
     'use strict';
 

@@ -3,7 +3,6 @@
  * 支持单选和多选
  * 支持选中通知和主动获取当前已选择
  *
- * @author Joker liu (qdjoker@hpcmb.com), created on 03/05/2018
  */
 
 (function () {

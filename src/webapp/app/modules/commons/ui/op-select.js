@@ -4,7 +4,6 @@
  * https://gist.github.com/vedovelli/3742804
  * https://stackoverflow.com/q/29644310/1524900
  *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020/09/04
  */
 (function () {
     'use strict';

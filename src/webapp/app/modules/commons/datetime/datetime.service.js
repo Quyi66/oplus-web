@@ -1,6 +1,5 @@
 /*!
  *
- * @author Joker liu (qdjoker@hpcmb.com), created on 05/15/2020
  */
 (function () {
     'use strict';

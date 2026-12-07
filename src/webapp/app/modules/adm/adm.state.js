@@ -1,6 +1,3 @@
-/**
- * @author wuqiang@famessoft.com , created on 2020-08-07.
- */
 (function () {
     'use strict';
 

@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 9/4/2017
- */
 (function () {
     'use strict';
     angular.module('oplus.udp').run(['$location', '$translate', 'widgetFactory', 'widgetInteraction', 'widgetDataUtil', 'widgetUiHelper', '$stateParams', '$timeout', 'widgetDataInterface', 'devel', 'pageDataUtil', navWidget]);

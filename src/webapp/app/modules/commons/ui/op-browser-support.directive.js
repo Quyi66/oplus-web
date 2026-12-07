@@ -3,7 +3,6 @@
  * 检测浏览器版本
  *
  *
- * @author Joker Liu (qdjoker@126.com), created on 8/6/2020
  */
 (function () {
     'use strict';

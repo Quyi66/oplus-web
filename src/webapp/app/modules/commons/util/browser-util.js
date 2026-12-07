@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao(leoliaolei@gmail.com), 2022/2/15, created
- */
 (function () {
     'use strict';
     angular.module('oplus.commons').service('browserUtil', [browserUtil]);

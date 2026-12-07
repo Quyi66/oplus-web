@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020/02/21
- */
 (function () {
     angular.module('oplus.jao').run(['widgetFactory', 'widgetDataUtil', 'widgetUiHelper', 'messageService', 'jaoJobService', 'modalHelper', '$translate', 'pageDataUtil', 'dataEx', logviewWidget]);
     var LOG_TYPE_JOB_RESULT = 'job_result';

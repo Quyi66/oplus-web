@@ -1,7 +1,3 @@
-/**
- *
- * @author chy, 2021/10/25
- */
 (function () {
     'use strict';
 
@@ -12,11 +8,12 @@
             bindings: {
                 showApplet: '<',
                 appletCode: '<',
-                showNavigation: "<"
+                showNavigation: "<",
+                allowAuthenticatedOperations: '<'
             }
         });
 
-    JobListComponentCtrl.$inject = ['$timeout', 'jaoJobService', 'messageService', 'jaoUtil', 'currentUser', 'jaoDemo', '$translate', '$injector', 'appletSecurity'];
+    JobListComponentCtrl.$inject = ['$timeout', 'jaoJobService', 'messageService', 'jaoUtil', 'currentUser', 'jaoDemo', '$translate', 'appletService', 'appletSecurity'];
 
     /**
      *
@@ -31,7 +28,7 @@
      * @param {appletSecurity} appletSecurity
      * @constructor
      */
-    function JobListComponentCtrl($timeout, jaoJobService, messageService, jaoUtil, currentUser, jaoDemo, $translate, $injector, appletSecurity) {
+    function JobListComponentCtrl($timeout, jaoJobService, messageService, jaoUtil, currentUser, jaoDemo, $translate, appletService, appletSecurity) {
         var that = this;
         this.showApplet = that.showApplet || false;
         this.appletCode = that.appletCode || '';
@@ -108,7 +105,9 @@
                 orderable: false,
                 render: function (data, type, row, meta) {
                     var html = '<div>';
-                    if (appletSecurity.canModifyAppletResource(row['appletCode'])) {
+                    // SSC opens these operations to every authenticated user.
+                    if ((that.allowAuthenticatedOperations && currentUser.isAuthenticated) ||
+                        appletSecurity.canModifyAppletResource(row['appletCode'])) {
                         html += '<button type="button" ng-click="$ctrl.quickRunJob(\'' + row.id + '\')" class="btn btn-default opx-btn-icon opx-btn-flat" title="{{\'jao.common.run\' | translate}}"><i class="fa fa-play-circle"></i></button>\n';
                         html += '<button type="button" ng-click="$ctrl.copyJob(\'' + row.id + '\')" class="btn btn-default opx-btn-icon opx-btn-table" title="{{\'common.action.copy\' | translate}}"><i class="fa fa-copy"></i></button>\n';
                     }
@@ -140,7 +139,9 @@
         }
 
         function quickRunJob(jobId) {
-            jaoJobService.quickRunJob(jobId);
+            jaoJobService.quickRunJob(jobId, undefined, {
+                allowAuthenticatedOperations: !!that.allowAuthenticatedOperations
+            });
         }
 
         function copyJob(jobId) {
@@ -190,8 +191,14 @@
                     }),
                     function () {
                         jaoJobService.moveJob(that.tableConfig.selectedItems, applet.code).then(function () {
-                            reloadData();
+                            messageService.toast("success", $translate.instant('common.messages.operation.success', {operation: $translate.instant('jao.page.action.move_job')}));
+                            $timeout(function () {
+                                that.tableConfig.markItemsSelected([]);
+                                that.tableConfig.selectedItems.length = 0;
+                                reloadData();
+                            });
                         }).catch(function (err) {
+                            messageService.toast("warning", $translate.instant('common.messages.operation.failed', {operation: $translate.instant('jao.page.action.move_job')}));
                             throw err;
                         });
                     })

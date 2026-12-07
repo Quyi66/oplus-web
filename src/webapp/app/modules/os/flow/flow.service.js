@@ -1,6 +1,3 @@
-/**
- * @author yangbin
- */
 (function () {
     'use strict';
 

@@ -1,7 +1,3 @@
-/**
- *
- * @author yangbin@famessoft.com, created on 2023/10/08
- */
 (function () {
     'use strict';
 
@@ -39,9 +35,11 @@
                 messageService.toast("success", $translate.instant("gfs.common.operation_success"));
                 $uibModalInstance.close(true);
             }).catch(function (err) {
-                messageService.alertWarning($translate.instant("adm.content.warning"), $translate.instant("adm.content.error"));
-                $uibModalInstance.close(true);
-                throw err;
+                var errorData = err && err._errorData;
+                var errorMessage = errorData && errorData.detail
+                    ? errorData.detail
+                    : (err && err.message ? err.message : $translate.instant("adm.content.error"));
+                messageService.toast("error", errorMessage);
             });
         }
     }

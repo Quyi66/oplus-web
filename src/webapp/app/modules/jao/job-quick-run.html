@@ -15,7 +15,7 @@
         </div>
         <div class="ms-auto">
             <button class="btn btn-primary" ng-click="$ctrl.runJobJao()" ng-disabled="$ctrl.jobInRunningState"
-                    uaa-has-permission="jao:run:*">
+                    ng-if="$ctrl.canRunJob()">
                 <i class="fa fa-fw fa-chevron-right"></i>
                 {{'jao.job.run' | translate}}
             </button>

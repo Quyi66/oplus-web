@@ -1,7 +1,3 @@
-/**
- *
- * @author WuQiang, created on 2022-03-02
- */
 (function () {
     'use strict';
 

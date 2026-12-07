@@ -1,7 +1,3 @@
-/**
- *
- * @author leoliaolei@gmail.com, 2020/02/21, created
- */
 (function () {
     'use strict';
     /**

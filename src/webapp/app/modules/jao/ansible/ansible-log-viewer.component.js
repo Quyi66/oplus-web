@@ -1,5 +1,4 @@
 /**
- * @author Leo Liao(leoliaolei@gmail.com), 2022/1/9, created
  * @modified Virtual scroll optimization for large log data, 2024
  */
 (function () {

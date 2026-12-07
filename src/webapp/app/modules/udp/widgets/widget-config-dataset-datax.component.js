@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 10/23/2018
- */
 
 (function () {
     'use strict';

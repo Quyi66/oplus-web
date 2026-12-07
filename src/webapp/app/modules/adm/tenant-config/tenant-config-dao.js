@@ -1,6 +1,3 @@
-/**
- * @author yangbin@famessoft.com, created on 2020/09/10
- */
 (function () {
     'use strict';
 

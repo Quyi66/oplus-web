@@ -1,6 +1,3 @@
-/**
- * @author Leo Liao (leoliaolei@gmail.com), created on 2020-01-03.
- */
 
 (function () {
     'use strict';
@@ -26,6 +23,7 @@
      */
     function gfileService($q, restUtils, currentUser, modalHelper, $translate, Upload, OpDownload) {
         var USE_TENANT_REPO = true;
+        var EXTERNAL_REPO_ROOT = 'git';
         var DEFAULT_BUILTIN_INIT_PAYLOAD = {
             src: '/opt/oplus/source/playbook.zip',
             dest: '',
@@ -159,6 +157,17 @@
         this.loadCurrentRepo = loadCurrentRepo;
         this.delExternalRepo = delExternalRepo;
         this.delBatchExternalRepo = delBatchExternalRepo;
+        this.isReadonlyPath = isReadonlyPath;
+        this.externalRepoDir = externalRepoDir;
+
+        function isReadonlyPath(path) {
+            return typeof path === 'string' &&
+                (path === EXTERNAL_REPO_ROOT || path.indexOf(EXTERNAL_REPO_ROOT + '/') === 0);
+        }
+
+        function externalRepoDir(repoName) {
+            return EXTERNAL_REPO_ROOT + '/' + repoName;
+        }
 
         /**
          * 审批通过
@@ -238,22 +247,22 @@
         function loadCurrentRepo(repoType, repo) {
             return restUtils.callApi('gfs', 'GET', '/api/gfs/v2/{repoType}/f/{repo}/current/repo', {
                 repoType: repoType,
-                repo: repo
+                repo: getRepo(repo)
             });
         }
 
         function delExternalRepo(repoType, repo, repoName) {
             return restUtils.callApi('gfs', 'DELETE', '/api/gfs/v2/{repoType}/f/{repo}/current/repo/{repoName}', {
                 repoType: repoType,
-                repo: repo,
-                repoName: repoName
+                repo: getRepo(repo),
+                repoName: encodeURIComponent(repoName)
             });
         }
 
         function delBatchExternalRepo(repoType, repo, repoIds) {
             return restUtils.callApi('gfs', 'PUT', '/api/gfs/v2/{repoType}/f/{repo}/current/repos', {
                 repoType: repoType,
-                repo: repo
+                repo: getRepo(repo)
             }, repoIds);
         }
 
@@ -569,8 +578,8 @@
         function gitPull(repoType, repo) {
             return restUtils.callApi('gfs', 'GET', '/api/gfs/v2/{repoType}/f/{repo}/remote/repos/pull', {
                 repoType: repoType,
-                repo: repo || '$tnt'
-            });
+                repo: getRepo(repo)
+            }, {isAsync: true});
         }
 
         function gitPush(repoType, repo) {

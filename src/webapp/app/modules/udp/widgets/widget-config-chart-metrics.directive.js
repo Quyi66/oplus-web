@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 7/29/2017
- */
 (function () {
     /**
      * @ngdoc directive

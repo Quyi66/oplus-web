@@ -1,7 +1,3 @@
-/**
- * @author yangbin@famessoft.com, created on 2023/10/08
- *
- */
 (function () {
     'use strict';
     angular.module('oplus.app').config(['$stateProvider', function ($stateProvider) {

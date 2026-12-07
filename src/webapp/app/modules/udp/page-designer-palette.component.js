@@ -1,7 +1,3 @@
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 8/25/2017
- */
 (function () {
     angular.module('oplus.udp').component('udpPageDesignerToolbox', {
         templateUrl: 'app/modules/udp/page-designer-palette.html',

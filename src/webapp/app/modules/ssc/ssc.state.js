@@ -1,6 +1,3 @@
-/**
- * @author chy 2021-12-17
- */
 
 (function () {
     'use strict';
@@ -35,7 +32,7 @@
                 url: '/job',
                 views: {
                     'appres_main_view': {
-                        template: '<job-list show-applet="false" show-navigation="true" applet-code="$ctrl.appletCode" class="d-block h-100 scroll-y"></job-list>'
+                        template: '<job-list show-applet="false" show-navigation="true" allow-authenticated-operations="true" applet-code="$ctrl.appletCode" class="d-block h-100 scroll-y"></job-list>'
                     }
                 }
             })

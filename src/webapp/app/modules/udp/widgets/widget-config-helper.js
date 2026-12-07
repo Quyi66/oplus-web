@@ -1,8 +1,4 @@
 "use strict";
-/**
- *
- * @author Leo Liao (leoliaolei@gmail.com), created on 8/31/2017
- */
 (function () {
     angular.module('oplus.udp').service('widgetConfigHelper', widgetConfigHelper);
 
