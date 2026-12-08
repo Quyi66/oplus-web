@@ -77,6 +77,13 @@ label.control-label {
   width: 100% !important;
 }
 
+.udp-datetime-picker td[role=gridcell]:focus,
+.udp-datetime-picker select:focus,
+.udp-datetime-picker button:focus {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .op-w-md.btn {
   width: 8rem;
 }

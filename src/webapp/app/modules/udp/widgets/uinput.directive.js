@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     var USE_NGMODEL_CTRL = true;
+    var DATETIME_FORMAT = 'YYYY-MM-DD HH:mm:ss';
     var
         CTRL_CHECKBOX = 'checkbox',
         CTRL_DATEPICKER = 'datepicker',
@@ -526,41 +527,20 @@
 
         function datepicker() {
             this.templateHtml = function (attrs) {
-                var formatter = momentToDpFormatter(attrs.formatter || 'YYYY-MM-DD HH:mm:ss');
-                // NOTE: do not use datepicker-append-to-body="true", it will be hidden by modal
-                var content = '<span class="input-group op-datepicker" ${tooltip} ${style}>' +
-                    '<input ${ngmodel} ${common} class="form-control" ' +
-                    //20200914: append-to-body=true to avoid expand in modal
-                    'uib-datepicker-popup="${format}" datepicker-append-to-body="true"  ' +
-                    'datepicker-options="{showWeeks:false, showSecond: true，timePicker: true, timePicker24Hour:true}" is-open="popup1.opened" ' +
-                    'clear-text="' + $translate.instant('common.action.cancel') +
-                    '" current-text="' + $translate.instant('common.datetime.today') +
-                    '" close-text="' + $translate.instant('common.action.close') + '" />' +
-                    '<span class="input-group-append">' +
-                    '<button type="button" class="btn btn-outline-default opx-btn-icon" ng-click="popup1.opened=!popup1.opened"><i class="fa fa-calendar-alt"></i></button>' +
-                    '</span>' +
-                    '</span>';
-                content = '<input ${ngmodel} ${common} class="form-control" type="date">';
-                if (attrs.formatter && attrs.formatter === 'YYYY-MM-DD HH:mm:ss') {
-                    content = '<input ${ngmodel} ${common} class="form-control" type="datetime-local" step="1">';
+                var content = '<input ${ngmodel} ${common} class="form-control" type="date">';
+                if (attrs.formatter === DATETIME_FORMAT) {
+                    var pickerLabel = _.escape($translate.instant('udp.uinput.control.datapicker'));
+                    content = '<div class="input-group">' +
+                        '<input ${ngmodel} ${common} udp-datetime-picker class="form-control" type="text" ' +
+                        'autocomplete="off" placeholder="' + DATETIME_FORMAT + '">' +
+                        '<button type="button" class="btn btn-outline-default opx-btn-icon" aria-label="' + pickerLabel + '" aria-haspopup="dialog" aria-expanded="false">' +
+                        '<i class="fa fa-calendar-alt" aria-hidden="true"></i></button></div>';
                 }
                 content = dataEx.evalVarStr(content, {
-                    style: attrHelper.attrStyle(attrs),
-                    tooltip: attrHelper.attrTooltip(attrs),
-                    format: momentToDpFormatter(attrs.formatter || 'YYYY-MM-DD HH:mm:ss'),
                     common: attrHelper.attrCommon(attrs),
                     ngmodel: attrHelper.attrNgModel(attrs, 'ctrlValue')
                 });
-                console.log("html: ", attrHelper.wrapWithLabel(attrs, content));
                 return attrHelper.wrapWithLabel(attrs, content);
-
-                function momentToDpFormatter(formatter) {
-                    var mapping = {'YYYY-MM-DD HH:mm:ss': 'yyyy-MM-dd HH:mm:ss', 'YYYY-MM-DD': 'yyyy-MM-dd'};
-                    return mapping[formatter] || formatter;
-                }
-            };
-            this.controller = function (scope, attrs) {
-                console.log("attrs ; ", attrs);
             };
         }
 
@@ -589,6 +569,179 @@
             };
         }
     }
+
+    angular.module('oplus.udp').directive('udpDatetimePicker', ['$translate', function ($translate) {
+        var daySelector = '.drp-calendar.left td.available[data-title]';
+        var timeSelector = '.drp-calendar.left .calendar-time select';
+        var arrowDays = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7};
+        var pageMonths = {PageUp: -1, PageDown: 1};
+
+        return {
+            require: 'ngModel',
+            link: function (scope, element, attrs, ngModel) {
+                var button = element.next('button');
+                var picker;
+                var calendarObserver;
+
+                ngModel.$formatters.push(function (value) {
+                    if (ngModel.$isEmpty(value)) return '';
+                    var date = moment.isDate(value) ? moment(value) : moment(value, [DATETIME_FORMAT, moment.ISO_8601], true);
+                    return date.isValid() ? date.format(DATETIME_FORMAT) : '';
+                });
+                ngModel.$parsers.push(function (value) {
+                    if (ngModel.$isEmpty(value)) return null;
+                    var date = moment(value, DATETIME_FORMAT, true);
+                    return date.isValid() ? date.toDate() : undefined;
+                });
+
+                attrs.$observe('disabled', function (disabled) {
+                    button.prop('disabled', !!disabled);
+                    if (disabled && picker) picker.hide();
+                });
+                button.on('click.udpDatetimePicker', function () {
+                    if (picker && picker.isShowing) {
+                        picker.hide();
+                        return;
+                    }
+                    if (!picker) initPicker();
+
+                    var date = moment(element.val(), DATETIME_FORMAT, true);
+                    if (!date.isValid()) date = moment().millisecond(0);
+                    picker.setStartDate(date);
+                    picker.setEndDate(date);
+                    picker.show();
+                    syncCalendarAccess(picker.startDate).trigger('focus');
+                });
+                element.on('$destroy', function () {
+                    button.off('.udpDatetimePicker');
+                    if (picker) {
+                        calendarObserver.disconnect();
+                        picker.hide();
+                        picker.remove();
+                    }
+                });
+
+                function initPicker() {
+                    button.daterangepicker({
+                        parentEl: element.closest('.dropdown-menu.js-inside-click, .modal'),
+                        singleDatePicker: true,
+                        timePicker: true,
+                        timePicker24Hour: true,
+                        timePickerSeconds: true,
+                        autoUpdateInput: false,
+                        opens: 'left',
+                        drops: 'auto',
+                        locale: {
+                            format: DATETIME_FORMAT,
+                            applyLabel: $translate.instant('common.action.confirm'),
+                            cancelLabel: $translate.instant('common.messages.clear')
+                        }
+                    });
+                    picker = button.data('daterangepicker');
+                    // Open only on activation so focusing the button does not reopen the popup.
+                    button.off('.daterangepicker')
+                        .on('show.daterangepicker hide.daterangepicker', function (event) {
+                            button.attr('aria-expanded', event.type === 'show' ? 'true' : 'false');
+                        })
+                        .on('apply.daterangepicker', function () {
+                            commitValue(picker.startDate.format(DATETIME_FORMAT));
+                        })
+                        .on('cancel.daterangepicker', function () {
+                            commitValue('');
+                        })
+                        .add(picker.container).on('keydown.udpDatetimePicker', closeWithKeyboard);
+
+                    picker.container.addClass('udp-datetime-picker')
+                        .attr({role: 'dialog', 'aria-label': button.attr('aria-label')})
+                        .on('keydown.udpDatetimePicker', daySelector, onDayKeydown);
+
+                    var calendar = picker.container.find('.drp-calendar.left');
+                    // Use the plugin's delegation root so both handlers match before the select is replaced.
+                    calendar.on('change.udpDatetimePicker', '.calendar-time select', function () {
+                        calendar.find('select.' + this.className)
+                            .attr('aria-label', $(this).attr('aria-label')).trigger('focus');
+                    });
+
+                    // The plugin replaces the calendar grid and time selects when it redraws.
+                    calendarObserver = new MutationObserver(function () {
+                        if (picker.isShowing) syncCalendarAccess();
+                    });
+                    calendarObserver.observe(calendar[0], {childList: true, subtree: true});
+                }
+
+                function calendarDate(cell) {
+                    // The plugin puts the row and column of each date in data-title (rNcN).
+                    var position = cell.getAttribute('data-title');
+                    return picker.leftCalendar.calendar[position[1]][position[3]];
+                }
+
+                function syncCalendarAccess(preferredDate) {
+                    picker.container.find('.drp-calendar.left .calendar-table table').attr('role', 'grid');
+                    picker.container.find(timeSelector).each(function () {
+                        var unit = this.className.replace(/select$/, '');
+                        $(this).attr('aria-label', $translate.instant('common.term.' + unit));
+                    });
+                    var days = picker.container.find(daySelector).attr({role: 'gridcell', tabindex: '-1'});
+                    days.each(function () {
+                        var date = calendarDate(this);
+                        $(this).attr({'aria-label': date.format('LL'), 'aria-selected': String(date.isSame(picker.startDate, 'day'))});
+                    });
+                    var current = preferredDate ? days.filter(function () {
+                        return calendarDate(this).isSame(preferredDate, 'day');
+                    }) : days.filter(':focus');
+                    if (!current.length) current = days.filter('.start-date:not(.off)');
+                    if (!current.length) current = days.not('.off');
+                    return current.first().attr('tabindex', '0');
+                }
+
+                function onDayKeydown(event) {
+                    var select = event.key === 'Enter' || event.key === ' ';
+                    var days = arrowDays[event.key];
+                    var months = pageMonths[event.key];
+                    if (!select && !days && !months) return;
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (select) {
+                        $(this).trigger('mousedown');
+                        syncCalendarAccess(picker.startDate).trigger('focus');
+                        return;
+                    }
+
+                    var date = calendarDate(this).clone();
+                    if (days) date.add(days, 'days');
+                    else date.add(months, 'months');
+                    if (!date.isSame(picker.leftCalendar.month, 'month')) {
+                        picker.leftCalendar.month = date.clone().date(2);
+                        picker.updateCalendars();
+                    }
+                    syncCalendarAccess(date).trigger('focus');
+                }
+
+                function closeWithKeyboard(event) {
+                    if (!picker.isShowing) return;
+                    // The popup is appended elsewhere in the DOM. Return to the trigger when tabbing out.
+                    var tabOut = event.key === 'Tab' && $(event.target).is(event.shiftKey ? daySelector : '.applyBtn');
+                    if (event.key !== 'Escape' && !tabOut) return;
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                    picker.hide();
+                    button.trigger('focus');
+                }
+
+                function commitValue(value) {
+                    scope.$evalAsync(function () {
+                        ngModel.$setViewValue(value, 'change');
+                        ngModel.$commitViewValue();
+                        ngModel.$setTouched();
+                        ngModel.$render();
+                    });
+                    button.trigger('focus');
+                }
+            }
+        };
+    }]);
 
     /**
      * Helper for common control operations.

@@ -473,12 +473,12 @@
                     $clone.find('input')./*unwrap('.form-control-wrapper').*/each(function () {
                         var elem = $(this);
                         var text = elem.val();
-                        elem.replaceWith('<span class="control-input">' + text + '</span>')
+                        elem.replaceWith($('<span class="control-input">').text(text));
                     });
                     $clone.find('select')./*unwrap('.form-control-wrapper').*/each(function () {
                         var elem = $(this);
                         var text = elem.find("option:selected").text();
-                        elem.replaceWith('<span class="control-input">' + text + '</span>')
+                        elem.replaceWith($('<span class="control-input">').text(text));
                     });
                     // $clone.find('.form-control-wrapper')
                 }
